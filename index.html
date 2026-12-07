@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Minha Estante</title>
-<meta name="theme-color" content="#1e3a2f">
+<meta name="theme-color" content="#5B1F24">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Estante">
@@ -13,16 +13,17 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --verde:#1e3a2f; --verde-2:#2c5241; --verde-3:#4a7a62;
-  --vinho:#7a2530; --vinho-2:#5e1b24;
-  --ouro:#c09445; --ouro-claro:#e2c27a; --ouro-esc:#8f6a2a;
-  --papel:#f4ecdc; --papel-2:#ebe0c9; --papel-3:#fbf7ee;
-  --tinta:#2b2118; --tinta-2:#6b5a48; --linha:#dccdae;
-  --serif:'Playfair Display', Georgia, 'Times New Roman', serif;
-  --sans:'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Identidade Minha Estante: bordô (topo e ícone), verde biblioteca (menu), café, creme e dourado */
+  --verde:#344D40; --verde-2:#2a3f34; --verde-3:#5c7d6b;
+  --vinho:#5B1F24; --vinho-2:#45161a; --cafe:#8B4A2F;
+  --ouro:#C19A59; --ouro-claro:#D9A441; --ouro-esc:#9a7536;
+  --papel:#F5ECDF; --papel-2:#E5D8C5; --papel-3:#FBF7F0;
+  --tinta:#302923; --tinta-2:#76675b; --linha:#E0D2BC;
+  --serif:'Lora', Georgia, 'Times New Roman', serif;
+  --sans:'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --raio:14px; --sombra:0 1px 2px rgba(43,33,24,.08), 0 4px 14px rgba(43,33,24,.08);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -36,26 +37,26 @@ body{
   background-attachment:fixed; min-height:100vh;
 }
 button,input,select,textarea{font:inherit;color:inherit}
-h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;color:var(--verde)}
+h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;color:var(--vinho)}
 .wrap{max-width:680px;margin:0 auto;padding:0 16px calc(110px + env(safe-area-inset-bottom))}
 
 /* ---------- topo ---------- */
 header.topo{
   position:sticky;top:0;z-index:20;color:var(--papel);
-  background:linear-gradient(180deg,#22432f 0%, var(--verde) 100%);
+  background:linear-gradient(180deg,#6b252c 0%, var(--vinho) 100%);
   padding:calc(10px + env(safe-area-inset-top)) 16px 12px;
   border-bottom:3px double var(--ouro);
   box-shadow:0 2px 10px rgba(0,0,0,.18);
 }
 .topo-in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:12px}
-.topo img{width:40px;height:40px;border-radius:10px;box-shadow:0 0 0 1px rgba(226,194,122,.4)}
+.logo-topo{width:46px;height:46px;flex:none}
 .marca{flex:1;min-width:0}
-.marca b{display:block;font-family:var(--serif);font-size:22px;letter-spacing:.3px;color:var(--ouro-claro);line-height:1.1}
-.marca small{display:block;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#cfd9cf;opacity:.85}
+.marca b{display:block;font-family:var(--serif);font-size:23px;font-weight:700;color:var(--papel);line-height:1.1}
+.marca small{display:block;font-family:var(--serif);font-style:italic;font-size:13px;color:#e8d3bd}
 .ico-btn{background:none;border:0;color:var(--ouro-claro);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;position:relative}
 .ico-btn:active{background:rgba(255,255,255,.08)}
 .ico-btn svg{width:22px;height:22px}
-.sync-dot{position:absolute;right:7px;top:8px;width:8px;height:8px;border-radius:50%;background:#9fb3a8;border:1.5px solid var(--verde)}
+.sync-dot{position:absolute;right:7px;top:8px;width:8px;height:8px;border-radius:50%;background:#9fb3a8;border:1.5px solid var(--vinho)}
 .sync-dot.on{background:#7fd19b}
 
 /* ---------- navegação inferior ---------- */
@@ -73,7 +74,7 @@ nav.abas{
 .btn-mais{
   width:58px;height:58px;margin-top:-30px;border-radius:50%;border:3px solid var(--papel);
   background:radial-gradient(circle at 35% 30%, var(--ouro-claro), var(--ouro) 60%, var(--ouro-esc));
-  color:var(--verde);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer
+  color:var(--vinho);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer
 }
 .btn-mais svg{width:28px;height:28px}
 
@@ -115,20 +116,20 @@ nav.abas{
 .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px}
 
 /* ---------- botões ---------- */
-.btn{border:1px solid transparent;border-radius:999px;padding:9px 16px;font-weight:600;font-size:14.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center;background:var(--verde);color:var(--papel);text-decoration:none}
+.btn{border:1px solid transparent;border-radius:999px;padding:9px 16px;font-weight:600;font-size:14.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center;background:var(--vinho);color:var(--papel);text-decoration:none}
 .btn:active{transform:translateY(1px)}
 .btn svg{width:18px;height:18px}
-.btn-ouro{background:linear-gradient(180deg,var(--ouro-claro),var(--ouro));color:var(--verde);border-color:var(--ouro-esc)}
-.btn-linha{background:transparent;color:var(--verde);border-color:var(--verde-3)}
+.btn-ouro{background:linear-gradient(180deg,var(--ouro-claro),var(--ouro));color:var(--tinta);border-color:var(--ouro-esc)}
+.btn-linha{background:transparent;color:var(--vinho);border-color:rgba(91,31,36,.45)}
 .btn-vinho{background:var(--vinho);color:#fff}
-.btn-texto{background:none;color:var(--verde);padding:6px 8px}
+.btn-texto{background:none;color:var(--vinho);padding:6px 8px}
 .btn-perigo{background:transparent;color:var(--vinho);border-color:var(--vinho)}
 .btn-sm{padding:6px 12px;font-size:13.5px}
 .btn-bloco{width:100%;padding:13px}
 .btn[disabled]{opacity:.5}
 
 /* ---------- meta ---------- */
-.meta{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,var(--verde) 0%,#173025 100%);color:var(--papel);border:0;position:relative;overflow:hidden}
+.meta{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,var(--verde) 0%,#24362c 100%);color:var(--papel);border:0;position:relative;overflow:hidden}
 .meta::after{content:"";position:absolute;inset:6px;border:1px solid rgba(226,194,122,.35);border-radius:10px;pointer-events:none}
 .meta h3{color:var(--ouro-claro);font-size:18px}
 .meta .sub{color:#c8d4ca}
@@ -172,7 +173,7 @@ nav.abas{
 /* ---------- estatísticas ---------- */
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
 .stat{background:var(--papel-3);border:1px solid var(--linha);border-radius:12px;padding:12px;text-align:center}
-.stat b{display:block;font-family:var(--serif);font-size:26px;color:var(--verde);line-height:1.1}
+.stat b{display:block;font-family:var(--serif);font-size:26px;color:var(--vinho);line-height:1.1}
 .stat span{font-size:12.5px;color:var(--tinta-2)}
 
 /* ---------- detalhe ---------- */
@@ -183,7 +184,8 @@ nav.abas{
 .etq{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--papel-2);color:var(--tinta-2);border:1px solid var(--linha)}
 .etq.verde{background:var(--verde);color:var(--ouro-claro);border-color:var(--verde)}
 .etq.vinho{background:var(--vinho);color:#fff;border-color:var(--vinho)}
-.etq.ouro{background:var(--ouro-claro);color:var(--verde);border-color:var(--ouro)}
+.etq.ouro{background:var(--ouro-claro);color:var(--tinta);border-color:var(--ouro)}
+.saud{font-family:var(--serif);font-style:italic;color:var(--cafe);margin:18px 0 -8px;font-size:16px}
 .ficha{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14.5px}
 .ficha dt{color:var(--tinta-2)}
 .ficha dd{margin:0;font-weight:600}
@@ -192,7 +194,7 @@ nav.abas{
 .resenha{white-space:pre-wrap;font-family:var(--serif);font-size:16px;line-height:1.55}
 .cit-item{border-left:3px solid var(--ouro);padding:4px 0 4px 12px;margin:10px 0;font-family:var(--serif);font-style:italic}
 .cit-item small{display:flex;justify-content:space-between;align-items:center;font-family:var(--sans);font-style:normal;color:var(--tinta-2);font-size:12.5px;margin-top:2px}
-.voltar{display:inline-flex;align-items:center;gap:4px;margin-top:14px;background:none;border:0;color:var(--verde);font-weight:600;cursor:pointer;padding:4px 0}
+.voltar{display:inline-flex;align-items:center;gap:4px;margin-top:14px;background:none;border:0;color:var(--vinho);font-weight:600;cursor:pointer;padding:4px 0}
 .voltar svg{width:20px;height:20px}
 
 /* ---------- formulários ---------- */
@@ -230,7 +232,7 @@ nav.abas{
 .folha .puxador{width:44px;height:5px;border-radius:5px;background:var(--linha);margin:4px auto 12px}
 .folha h2{font-size:21px;margin-bottom:4px}
 .pag-grande{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 6px}
-.pag-grande input{width:120px;text-align:center;font-family:var(--serif);font-size:38px;font-weight:700;color:var(--verde);border:0;border-bottom:2px solid var(--ouro);background:none;outline:none;padding:2px}
+.pag-grande input{width:120px;text-align:center;font-family:var(--serif);font-size:38px;font-weight:700;color:var(--vinho);border:0;border-bottom:2px solid var(--ouro);background:none;outline:none;padding:2px}
 .passos{display:flex;justify-content:center;gap:8px;margin:10px 0}
 .passos button{min-width:52px}
 input[type=range]{width:100%;accent-color:var(--verde)}
@@ -246,10 +248,27 @@ video.scanner{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;obj
 
 <header class="topo">
   <div class="topo-in">
-    <img src="icon.svg" alt="">
+    <svg class="logo-topo" viewBox="20 22 160 146" aria-hidden="true"><g>
+  <!-- arco -->
+  <path d="M44 122 V86 A56 56 0 0 1 156 86 V122" fill="none" stroke="#F5E8D6" stroke-width="9" stroke-linecap="round"/>
+  <!-- livros -->
+  <g fill="#F5E8D6">
+    <rect x="62" y="84" width="14" height="40" rx="2"/>
+    <rect x="80" y="64" width="14" height="60" rx="2"/>
+    <rect x="98" y="58" width="15" height="66" rx="2"/>
+    <rect x="117" y="76" width="13" height="48" rx="2"/>
+  </g>
+  <rect x="133" y="82" width="9" height="42" rx="2" fill="#C19A59" transform="rotate(-12 137.5 124)"/>
+  <!-- livro aberto -->
+  <path d="M100 136 C84 124 58 120 26 126 L26 133 C58 128 84 132 100 146 C116 132 142 128 174 133 L174 126 C142 120 116 124 100 136 Z" fill="#F5E8D6"/>
+  <path d="M100 150 C86 140 62 136 34 140" fill="none" stroke="#F5E8D6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M100 150 C114 140 138 136 166 140" fill="none" stroke="#F5E8D6" stroke-width="4" stroke-linecap="round"/>
+  <!-- marca-página -->
+  <path d="M95 146 V162 L100 157 L105 162 V146 Z" fill="#D9A441"/>
+</g></svg>
     <div class="marca">
       <b>Minha Estante</b>
-      <small id="exlibris">Ex Libris</small>
+      <small>Cada livro, uma nova história.</small>
     </div>
     <button class="ico-btn" id="btnConfig" aria-label="Configurações">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -320,7 +339,7 @@ function toast(msg) {
   clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2600);
 }
 
-const CORES_CAPA = ['#1e3a2f','#7a2530','#2c4a63','#5a3b26','#3f2d4f','#2c5241','#6b4423','#40303a'];
+const CORES_CAPA = ['#5B1F24','#344D40','#8B4A2F','#2f4157','#4a3a2e','#6b2f3a','#3d5a4b','#7a5a35'];
 function capaHTML(l, extra = '') {
   const ph = `<div class="capa-ph"><b>${esc(l.titulo || 'Sem título')}</b>${l.autor ? `<i>${esc(l.autor)}</i>` : ''}</div>`;
   const img = l.capa ? `<img src="${esc(l.capa)}" alt="" loading="lazy" style="position:absolute;inset:0" onerror="this.remove()">` : '';
@@ -458,7 +477,6 @@ function render() {
   const app = $('#app');
   const aba = ['inicio', 'estante', 'desejos', 'lidos'].includes(estado.v) ? estado.v : (estado.de || '');
   document.querySelectorAll('.aba').forEach(b => b.classList.toggle('ativa', b.dataset.v === aba));
-  $('#exlibris').textContent = Store.config.nome ? `Ex Libris · ${Store.config.nome}` : 'Ex Libris';
   const telas = {inicio: telaInicio, estante: telaEstante, desejos: telaDesejos, lidos: telaLidos, livro: telaLivro, form: telaForm, config: telaConfig};
   // não redesenha o formulário enquanto a pessoa digita (ex.: dado chegou da nuvem)
   if (estado.v === 'form' && app.dataset.tela === 'form' && app.dataset.formId === String(estado.id)) return;
@@ -485,7 +503,9 @@ function telaInicio(app) {
     return;
   }
 
-  let h = `<div class="sec-tit"><h2>Lendo agora</h2></div>`;
+  const hr = new Date().getHours();
+  let h = `<p class="saud">${hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite'}${Store.config.nome ? ', ' + esc(Store.config.nome) : ''}.</p>
+    <div class="sec-tit"><h2>Lendo agora</h2></div>`;
   if (!lendo.length) {
     h += `<div class="card vazio" style="padding:22px">${svgLivroAberto}<h3>Nenhuma leitura em andamento</h3>
       <p class="sub">${paraLer.length ? `Você tem ${paraLer.length} ${paraLer.length === 1 ? 'livro esperando' : 'livros esperando'} na estante.` : 'Que tal começar um livro novo?'}</p>
@@ -515,8 +535,8 @@ function telaInicio(app) {
     const r = 32, c = 2 * Math.PI * r;
     h += `<div class="card meta" onclick="folhaMeta()" style="cursor:pointer">
       <svg class="anel" viewBox="0 0 78 78"><circle cx="39" cy="39" r="${r}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7"/>
-        <circle cx="39" cy="39" r="${r}" fill="none" stroke="#e2c27a" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c - c * p / 100}" transform="rotate(-90 39 39)"/>
-        <text x="39" y="45" text-anchor="middle" font-size="18" fill="#e2c27a">${p}%</text></svg>
+        <circle cx="39" cy="39" r="${r}" fill="none" stroke="#D9A441" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c - c * p / 100}" transform="rotate(-90 39 39)"/>
+        <text x="39" y="45" text-anchor="middle" font-size="18" fill="#D9A441">${p}%</text></svg>
       <div><h3>${lidosAno.length} de ${meta} livros</h3>
       <div class="sub">${lidosAno.length >= meta ? 'Meta cumprida! 🎉' : `Faltam ${meta - lidosAno.length} para a meta`} · ${lidosAno.reduce((s, l) => s + num(l.paginas), 0).toLocaleString('pt-BR')} páginas</div></div></div>`;
   } else {
@@ -1077,8 +1097,8 @@ function telaConfig(app) {
   const L = Store.livros;
   let h = `<button class="voltar" onclick="history.back()">${svgVoltar} Voltar</button>
     <h2 style="font-size:24px;margin-top:6px">Configurações</h2>
-    <div class="card" style="margin-top:14px"><div class="campo" style="margin-top:0"><label>Nome no Ex Libris</label><input id="nome" value="${esc(Store.config.nome || '')}"></div>
-    <p class="sub" style="margin:8px 0 0">“Ex libris” quer dizer “dos livros de…” — era o selo que se colava nos livros de uma biblioteca.</p></div>
+    <div class="card" style="margin-top:14px"><div class="campo" style="margin-top:0"><label>Seu nome</label><input id="nome" value="${esc(Store.config.nome || '')}"></div>
+    <p class="sub" style="margin:8px 0 0">Aparece na saudação da tela inicial.</p></div>
 
     <div class="sec-tit"><h2>Sincronização</h2></div><div class="card">`;
   if (!FIREBASE_CONFIG) h += `<p style="margin:0">Seus livros estão guardados <b>neste aparelho</b>.</p><p class="sub">Para ver no celular e no computador, é só colar a configuração do Firebase no começo do arquivo <code>index.html</code> (o passo a passo está no LEIA-ME).</p>`;
@@ -1090,7 +1110,7 @@ function telaConfig(app) {
       <p class="sub" style="margin-top:0">${L.length} ${L.length === 1 ? 'livro cadastrado' : 'livros cadastrados'}. Salve uma cópia de vez em quando.</p>
       <div class="acoes"><button class="btn btn-sm" id="bExp">Baixar cópia</button>
       <label class="btn btn-sm btn-linha" style="cursor:pointer">Restaurar cópia<input type="file" accept=".json,application/json" id="fImp" hidden></label></div></div>
-    <div class="ornamento">✦ ✦ ✦</div><p class="sub" style="text-align:center">Minha Estante · v1</p>`;
+    <div class="ornamento">✦ ✦ ✦</div><p class="sub" style="text-align:center">Minha Estante · v2<br><i style="font-family:var(--serif)">Cada livro, uma nova história.</i></p>`;
   app.innerHTML = h;
   $('#nome').onchange = e => { Store.config.nome = e.target.value.trim(); Store.salvarConfig(); };
   $('#bExp').onclick = () => {
