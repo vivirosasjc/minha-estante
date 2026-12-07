@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minha Estante</title>
+<meta name="theme-color" content="#1e3a2f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Estante">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --verde:#1e3a2f; --verde-2:#2c5241; --verde-3:#4a7a62;
+  --vinho:#7a2530; --vinho-2:#5e1b24;
+  --ouro:#c09445; --ouro-claro:#e2c27a; --ouro-esc:#8f6a2a;
+  --papel:#f4ecdc; --papel-2:#ebe0c9; --papel-3:#fbf7ee;
+  --tinta:#2b2118; --tinta-2:#6b5a48; --linha:#dccdae;
+  --serif:'Playfair Display', Georgia, 'Times New Roman', serif;
+  --sans:'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --raio:14px; --sombra:0 1px 2px rgba(43,33,24,.08), 0 4px 14px rgba(43,33,24,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--sans); color:var(--tinta); font-size:16px; line-height:1.45;
+  background:var(--papel);
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(255,255,255,.55), transparent 55%),
+    radial-gradient(ellipse at 100% 100%, rgba(192,148,69,.10), transparent 50%);
+  background-attachment:fixed; min-height:100vh;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;color:var(--verde)}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px calc(110px + env(safe-area-inset-bottom))}
+
+/* ---------- topo ---------- */
+header.topo{
+  position:sticky;top:0;z-index:20;color:var(--papel);
+  background:linear-gradient(180deg,#22432f 0%, var(--verde) 100%);
+  padding:calc(10px + env(safe-area-inset-top)) 16px 12px;
+  border-bottom:3px double var(--ouro);
+  box-shadow:0 2px 10px rgba(0,0,0,.18);
+}
+.topo-in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.topo img{width:40px;height:40px;border-radius:10px;box-shadow:0 0 0 1px rgba(226,194,122,.4)}
+.marca{flex:1;min-width:0}
+.marca b{display:block;font-family:var(--serif);font-size:22px;letter-spacing:.3px;color:var(--ouro-claro);line-height:1.1}
+.marca small{display:block;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#cfd9cf;opacity:.85}
+.ico-btn{background:none;border:0;color:var(--ouro-claro);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;position:relative}
+.ico-btn:active{background:rgba(255,255,255,.08)}
+.ico-btn svg{width:22px;height:22px}
+.sync-dot{position:absolute;right:7px;top:8px;width:8px;height:8px;border-radius:50%;background:#9fb3a8;border:1.5px solid var(--verde)}
+.sync-dot.on{background:#7fd19b}
+
+/* ---------- navegação inferior ---------- */
+nav.abas{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  background:var(--verde);border-top:3px double var(--ouro);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+}
+.abas-in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end}
+.aba{background:none;border:0;color:#b9c9bd;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;padding:6px 0;cursor:pointer;letter-spacing:.2px}
+.aba svg{width:23px;height:23px}
+.aba.ativa{color:var(--ouro-claro)}
+.aba.ativa span{font-weight:700}
+.aba-mais{display:flex;justify-content:center}
+.btn-mais{
+  width:58px;height:58px;margin-top:-30px;border-radius:50%;border:3px solid var(--papel);
+  background:radial-gradient(circle at 35% 30%, var(--ouro-claro), var(--ouro) 60%, var(--ouro-esc));
+  color:var(--verde);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer
+}
+.btn-mais svg{width:28px;height:28px}
+
+/* ---------- títulos de seção ---------- */
+.sec-tit{display:flex;align-items:center;gap:10px;margin:22px 0 12px}
+.sec-tit h2{font-size:21px}
+.sec-tit::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--ouro),transparent)}
+.ornamento{text-align:center;color:var(--ouro);letter-spacing:8px;font-size:13px;margin:18px 0 4px}
+.sub{color:var(--tinta-2);font-size:14px}
+
+/* ---------- cartões ---------- */
+.card{background:var(--papel-3);border:1px solid var(--linha);border-radius:var(--raio);box-shadow:var(--sombra);padding:14px}
+.card + .card{margin-top:12px}
+.vazio{text-align:center;padding:34px 18px;color:var(--tinta-2)}
+.vazio h3{font-size:19px;margin-bottom:6px}
+.vazio svg{width:64px;height:64px;color:var(--ouro);margin-bottom:8px}
+
+/* ---------- capas ---------- */
+.capa{position:relative;container-type:inline-size;aspect-ratio:2/3;border-radius:4px 8px 8px 4px;overflow:hidden;background:var(--papel-2);
+  box-shadow:inset 3px 0 0 rgba(0,0,0,.18), 0 2px 6px rgba(43,33,24,.25)}
+.capa img{width:100%;height:100%;object-fit:cover;display:block}
+.capa-ph{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10% 10%;color:var(--ouro-claro)}
+.capa-ph::before{content:"";position:absolute;inset:6%;border:1px solid rgba(226,194,122,.55);border-radius:3px}
+.capa-ph b{font-family:var(--serif);font-size:clamp(7px,13cqw,17px);line-height:1.15;position:relative;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.capa-ph i{font-size:clamp(7px,8.5cqw,11px);margin-top:6px;opacity:.8;position:relative;font-style:normal;letter-spacing:.5px}
+
+@container (max-width:70px){.capa-ph i{display:none}.capa-ph b{-webkit-line-clamp:5}}
+/* ---------- lendo agora ---------- */
+.lendo{display:flex;gap:14px}
+.lendo .capa{width:92px;flex:none;cursor:pointer}
+.lendo-info{flex:1;min-width:0;display:flex;flex-direction:column}
+.lendo-info h3{font-size:18px;line-height:1.2;cursor:pointer}
+.autor{color:var(--tinta-2);font-size:14px;margin-top:2px}
+.barra{height:10px;border-radius:10px;background:var(--papel-2);overflow:hidden;margin:10px 0 4px;box-shadow:inset 0 1px 2px rgba(0,0,0,.1)}
+.barra > i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--verde-3),var(--verde));transition:width .4s}
+.barra.ouro > i{background:linear-gradient(90deg,var(--ouro-claro),var(--ouro))}
+.prog-txt{display:flex;justify-content:space-between;font-size:13px;color:var(--tinta-2)}
+.prog-txt b{color:var(--verde);font-size:15px}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px}
+
+/* ---------- botões ---------- */
+.btn{border:1px solid transparent;border-radius:999px;padding:9px 16px;font-weight:600;font-size:14.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center;background:var(--verde);color:var(--papel);text-decoration:none}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:18px;height:18px}
+.btn-ouro{background:linear-gradient(180deg,var(--ouro-claro),var(--ouro));color:var(--verde);border-color:var(--ouro-esc)}
+.btn-linha{background:transparent;color:var(--verde);border-color:var(--verde-3)}
+.btn-vinho{background:var(--vinho);color:#fff}
+.btn-texto{background:none;color:var(--verde);padding:6px 8px}
+.btn-perigo{background:transparent;color:var(--vinho);border-color:var(--vinho)}
+.btn-sm{padding:6px 12px;font-size:13.5px}
+.btn-bloco{width:100%;padding:13px}
+.btn[disabled]{opacity:.5}
+
+/* ---------- meta ---------- */
+.meta{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,var(--verde) 0%,#173025 100%);color:var(--papel);border:0;position:relative;overflow:hidden}
+.meta::after{content:"";position:absolute;inset:6px;border:1px solid rgba(226,194,122,.35);border-radius:10px;pointer-events:none}
+.meta h3{color:var(--ouro-claro);font-size:18px}
+.meta .sub{color:#c8d4ca}
+.anel{width:78px;height:78px;flex:none}
+.anel text{font-family:var(--serif);font-weight:700}
+
+/* ---------- citação ---------- */
+.citacao{font-family:var(--serif);font-style:italic;font-size:17px;line-height:1.5;color:var(--tinta);position:relative;padding:6px 6px 0 30px}
+.citacao::before{content:"“";position:absolute;left:0;top:-14px;font-size:58px;color:var(--ouro);font-style:normal}
+.citacao-fonte{font-family:var(--sans);font-style:normal;font-size:13px;color:var(--tinta-2);margin-top:8px}
+
+/* ---------- estante (grade) ---------- */
+.busca{display:flex;align-items:center;gap:8px;background:var(--papel-3);border:1px solid var(--linha);border-radius:999px;padding:8px 14px;margin-top:16px}
+.busca svg{width:18px;height:18px;color:var(--tinta-2);flex:none}
+.busca input{border:0;background:none;outline:none;flex:1;min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--linha);background:var(--papel-3);border-radius:999px;padding:6px 13px;font-size:14px;cursor:pointer;color:var(--tinta-2)}
+.chip.ativo{background:var(--verde);border-color:var(--verde);color:var(--ouro-claro);font-weight:600}
+.chip em{font-style:normal;opacity:.7;margin-left:3px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:18px 14px;margin-top:12px}
+.grade-item{cursor:pointer;min-width:0}
+.grade-item .t{font-size:13px;font-weight:600;margin-top:6px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.grade-item .a{font-size:12px;color:var(--tinta-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prateleira{height:10px;margin:-6px -4px 0;background:linear-gradient(180deg,#8a6235,#5e3f22);border-radius:2px;box-shadow:0 3px 5px rgba(0,0,0,.25);grid-column:1/-1}
+.selo{position:absolute;left:6px;top:6px;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(30,58,47,.92);color:var(--ouro-claro);letter-spacing:.3px}
+.selo.vinho{background:rgba(122,37,48,.92);color:#fff}
+.mini-barra{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(0,0,0,.35)}
+.mini-barra i{display:block;height:100%;background:var(--ouro-claro)}
+
+/* ---------- listas ---------- */
+.linha-livro{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px dashed var(--linha);cursor:pointer}
+.linha-livro:last-child{border-bottom:0}
+.linha-livro .capa{width:58px;flex:none}
+.linha-livro .info{flex:1;min-width:0}
+.linha-livro h3{font-size:16px;line-height:1.2}
+.det{font-size:13px;color:var(--tinta-2);margin-top:4px}
+.estrelas-ro{color:var(--ouro);letter-spacing:1px;font-size:14px}
+.ano-tit{font-family:var(--serif);color:var(--vinho);font-size:15px;margin:18px 0 0;letter-spacing:1px}
+
+/* ---------- estatísticas ---------- */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.stat{background:var(--papel-3);border:1px solid var(--linha);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-family:var(--serif);font-size:26px;color:var(--verde);line-height:1.1}
+.stat span{font-size:12.5px;color:var(--tinta-2)}
+
+/* ---------- detalhe ---------- */
+.det-topo{display:flex;gap:16px;margin-top:18px}
+.det-topo .capa{width:120px;flex:none}
+.det-topo h1{font-size:23px;line-height:1.15}
+.etiquetas{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.etq{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--papel-2);color:var(--tinta-2);border:1px solid var(--linha)}
+.etq.verde{background:var(--verde);color:var(--ouro-claro);border-color:var(--verde)}
+.etq.vinho{background:var(--vinho);color:#fff;border-color:var(--vinho)}
+.etq.ouro{background:var(--ouro-claro);color:var(--verde);border-color:var(--ouro)}
+.ficha{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14.5px}
+.ficha dt{color:var(--tinta-2)}
+.ficha dd{margin:0;font-weight:600}
+.historico{font-size:13.5px;color:var(--tinta-2);margin:8px 0 0;padding:0;list-style:none;max-height:160px;overflow:auto}
+.historico li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dotted var(--linha)}
+.resenha{white-space:pre-wrap;font-family:var(--serif);font-size:16px;line-height:1.55}
+.cit-item{border-left:3px solid var(--ouro);padding:4px 0 4px 12px;margin:10px 0;font-family:var(--serif);font-style:italic}
+.cit-item small{display:flex;justify-content:space-between;align-items:center;font-family:var(--sans);font-style:normal;color:var(--tinta-2);font-size:12.5px;margin-top:2px}
+.voltar{display:inline-flex;align-items:center;gap:4px;margin-top:14px;background:none;border:0;color:var(--verde);font-weight:600;cursor:pointer;padding:4px 0}
+.voltar svg{width:20px;height:20px}
+
+/* ---------- formulários ---------- */
+.campo{margin-top:14px}
+.campo label{display:block;font-size:13px;font-weight:700;color:var(--tinta-2);margin-bottom:5px;letter-spacing:.3px}
+.campo input,.campo select,.campo textarea{width:100%;border:1px solid var(--linha);background:#fff;border-radius:10px;padding:11px 12px;outline:none}
+.campo input:focus,.campo select:focus,.campo textarea:focus{border-color:var(--verde-3);box-shadow:0 0 0 3px rgba(74,122,98,.15)}
+.campo textarea{min-height:110px;resize:vertical;font-family:var(--serif);font-size:16px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duas .campo{margin-top:14px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:1px solid var(--linha);background:#fff;border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--verde);color:var(--ouro-claro);border-color:var(--verde);font-weight:600}
+.capa-form{display:flex;gap:14px;align-items:center}
+.capa-form .capa{width:96px;flex:none}
+.res-busca{margin-top:10px;max-height:340px;overflow:auto;border:1px solid var(--linha);border-radius:12px;background:#fff}
+.res-item{display:flex;gap:10px;padding:10px;border-bottom:1px solid var(--papel-2);cursor:pointer;align-items:center}
+.res-item:last-child{border:0}
+.res-item:active{background:var(--papel-2)}
+.res-item .capa{width:42px;flex:none}
+.res-item b{display:block;font-size:14.5px;line-height:1.2}
+.res-item span{font-size:12.5px;color:var(--tinta-2)}
+
+/* ---------- estrelas ---------- */
+.estrelas{display:flex;gap:4px}
+.estrelas button{background:none;border:0;font-size:34px;line-height:1;color:var(--linha);cursor:pointer;padding:0 2px}
+.estrelas button.on{color:var(--ouro)}
+
+/* ---------- folha (modal) ---------- */
+.fundo{position:fixed;inset:0;background:rgba(20,30,24,.5);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.fundo.on{opacity:1;pointer-events:auto}
+.folha{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92vh;overflow:auto;background:var(--papel);border-radius:22px 22px 0 0;
+  padding:8px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease;max-width:680px;margin:0 auto;border-top:3px double var(--ouro)}
+.folha.on{transform:none}
+.folha .puxador{width:44px;height:5px;border-radius:5px;background:var(--linha);margin:4px auto 12px}
+.folha h2{font-size:21px;margin-bottom:4px}
+.pag-grande{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 6px}
+.pag-grande input{width:120px;text-align:center;font-family:var(--serif);font-size:38px;font-weight:700;color:var(--verde);border:0;border-bottom:2px solid var(--ouro);background:none;outline:none;padding:2px}
+.passos{display:flex;justify-content:center;gap:8px;margin:10px 0}
+.passos button{min-width:52px}
+input[type=range]{width:100%;accent-color:var(--verde)}
+video.scanner{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;object-fit:cover}
+
+/* ---------- aviso ---------- */
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--tinta);color:var(--papel);padding:10px 18px;border-radius:999px;font-size:14.5px;z-index:60;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="topo-in">
+    <img src="icon.svg" alt="">
+    <div class="marca">
+      <b>Minha Estante</b>
+      <small id="exlibris">Ex Libris</small>
+    </div>
+    <button class="ico-btn" id="btnConfig" aria-label="Configurações">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span class="sync-dot hidden" id="syncDot"></span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<nav class="abas">
+  <div class="abas-in">
+    <button class="aba" data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg><span>Lendo</span></button>
+    <button class="aba" data-v="estante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="8" y="2.5" width="4" height="17.5" rx="1"/><path d="M14 5.5l3.6-1 3.4 14.5-3.6 1z"/><path d="M2 21h20"/></svg><span>Estante</span></button>
+    <div class="aba-mais"><button class="btn-mais" id="btnNovo" aria-label="Adicionar livro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <button class="aba" data-v="desejos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span>Desejos</span></button>
+    <button class="aba" data-v="lidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg><span>Lidos</span></button>
+  </div>
+</nav>
+
+<div class="fundo" id="fundo"></div>
+<div class="folha" id="folha"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   SINCRONIZAÇÃO (opcional)
+   Para sincronizar entre celular e computador, cole aqui a mesma
+   configuração do Firebase que você usa no app de finanças/ateliê.
+   Deixando null, o app guarda tudo só neste aparelho.
+   ===================================================================== */
+const FIREBASE_CONFIG = null;
+/* exemplo:
+const FIREBASE_CONFIG = {
+  apiKey: "...",
+  authDomain: "....firebaseapp.com",
+  projectId: "...",
+  storageBucket: "...",
+  messagingSenderId: "...",
+  appId: "..."
+};
+*/
+
+/* ---------------- utilidades ---------------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const fmtData = d => d ? d.split('-').reverse().join('/') : '';
+const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const anoAtual = () => new Date().getFullYear();
+const num = v => { const n = parseInt(v, 10); return isNaN(n) ? 0 : n; };
+const dinheiro = v => v ? Number(v).toLocaleString('pt-BR', {style:'currency', currency:'BRL'}) : '';
+const pct = l => l.paginas ? Math.min(100, Math.round((l.paginaAtual || 0) / l.paginas * 100)) : 0;
+const estrelasTxt = n => n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '';
+
+const STATUS = {
+  desejo:     {nome:'Quero comprar', cor:''},
+  estante:    {nome:'Para ler',      cor:'ouro'},
+  lendo:      {nome:'Lendo',         cor:'verde'},
+  lido:       {nome:'Lido',          cor:'verde'},
+  abandonado: {nome:'Abandonei',     cor:'vinho'}
+};
+const ORIGEM = {comprei:'Comprei', ganhei:'Ganhei', emprestado:'Emprestado de alguém'};
+const GENEROS = ['Romance','Ficção','Fantasia','Suspense','Policial','Terror','Ficção científica','Biografia','Autoajuda','Desenvolvimento pessoal','Religião','Espiritualidade','Clássico','Poesia','Crônicas','Contos','História','Infantojuvenil','Negócios','Finanças','Artesanato','Culinária','Romance de época','Não ficção'];
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+const CORES_CAPA = ['#1e3a2f','#7a2530','#2c4a63','#5a3b26','#3f2d4f','#2c5241','#6b4423','#40303a'];
+function capaHTML(l, extra = '') {
+  const ph = `<div class="capa-ph"><b>${esc(l.titulo || 'Sem título')}</b>${l.autor ? `<i>${esc(l.autor)}</i>` : ''}</div>`;
+  const img = l.capa ? `<img src="${esc(l.capa)}" alt="" loading="lazy" style="position:absolute;inset:0" onerror="this.remove()">` : '';
+  return `<div class="capa" style="background:${corCapa(l)}">${ph}${img}${extra}</div>`;
+}
+function corCapa(l) { let h = 0; for (const c of (l.titulo || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return CORES_CAPA[h % CORES_CAPA.length]; }
+
+/* ---------------- banco local (IndexedDB) ---------------- */
+const IDB = {
+  db: null, mem: new Map(),
+  open() {
+    return new Promise(res => {
+      try {
+        const r = indexedDB.open('minha-estante', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('livros', {keyPath: 'id'});
+        r.onsuccess = () => { this.db = r.result; res(); };
+        r.onerror = () => res();
+      } catch (e) { res(); }
+    });
+  },
+  _req(mode, fn) {
+    if (!this.db) return Promise.resolve(fn(null));
+    return new Promise((res, rej) => {
+      const st = this.db.transaction('livros', mode).objectStore('livros');
+      const r = fn(st); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  },
+  all() { return this.db ? this._req('readonly', s => s.getAll()) : Promise.resolve([...this.mem.values()]); },
+  put(o) { return this.db ? this._req('readwrite', s => s.put(o)) : Promise.resolve(this.mem.set(o.id, o)); },
+  del(id) { return this.db ? this._req('readwrite', s => s.delete(id)) : Promise.resolve(this.mem.delete(id)); }
+};
+
+/* ---------------- armazenamento (local ou nuvem) ---------------- */
+const Store = {
+  livros: [], config: {nome: 'Viviane', metas: {}}, modo: 'local', user: null, fs: null, unsub: null,
+  async init() {
+    await IDB.open();
+    this.aplicar(await IDB.all());
+    render();
+    if (FIREBASE_CONFIG) this.initFirebase().catch(e => { console.error(e); toast('Sem conexão com a nuvem — usando dados do aparelho'); });
+  },
+  aplicar(lista) {
+    this.livros = lista.filter(x => x.id !== '_config');
+    const c = lista.find(x => x.id === '_config');
+    this.config = Object.assign({nome: 'Viviane', metas: {}}, c || {});
+  },
+  col() { return this.fs.collection('estante').doc(this.user.uid).collection('livros'); },
+  async gravar(obj) {
+    const limpo = JSON.parse(JSON.stringify(obj));
+    if (this.modo === 'nuvem') await this.col().doc(limpo.id).set(limpo);
+    else await IDB.put(limpo);
+  },
+  async salvar(l) {
+    l.atualizado = Date.now();
+    const i = this.livros.findIndex(x => x.id === l.id);
+    if (i >= 0) this.livros[i] = l; else this.livros.push(l);
+    render();
+    try { await this.gravar(l); } catch (e) { console.error(e); toast('Não consegui salvar: ' + (e.code || e.message)); }
+  },
+  async salvarConfig() {
+    render();
+    try { await this.gravar(Object.assign({}, this.config, {id: '_config'})); } catch (e) { toast('Não consegui salvar a configuração'); }
+  },
+  async excluir(id) {
+    this.livros = this.livros.filter(x => x.id !== id);
+    render();
+    if (this.modo === 'nuvem') await this.col().doc(id).delete(); else await IDB.del(id);
+  },
+  get(id) { return this.livros.find(x => x.id === id); },
+
+  async initFirebase() {
+    const v = '10.12.2', base = `https://www.gstatic.com/firebasejs/${v}/`;
+    for (const f of ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js']) await carregarScript(base + f);
+    firebase.initializeApp(FIREBASE_CONFIG);
+    this.fs = firebase.firestore();
+    try { await this.fs.enablePersistence({synchronizeTabs: true}); } catch (e) {}
+    firebase.auth().getRedirectResult().catch(() => {});
+    $('#syncDot').classList.remove('hidden');
+    firebase.auth().onAuthStateChanged(u => {
+      this.user = u;
+      if (this.unsub) { this.unsub(); this.unsub = null; }
+      $('#syncDot').classList.toggle('on', !!u);
+      if (u) {
+        this.modo = 'nuvem';
+        let primeiro = true;
+        this.unsub = this.col().onSnapshot(async snap => {
+          const lista = snap.docs.map(d => d.data());
+          if (primeiro) {
+            primeiro = false;
+            if (!lista.length && !snap.metadata.fromCache) { await this.migrarLocal(); return; }
+          }
+          this.aplicar(lista); render();
+        }, err => toast('Erro ao sincronizar: ' + err.code));
+      } else {
+        this.modo = 'local';
+        IDB.all().then(a => { this.aplicar(a); render(); });
+      }
+    });
+  },
+  async migrarLocal() {
+    const local = await IDB.all();
+    if (!local.length) { this.aplicar([]); render(); return; }
+    const batch = this.fs.batch();
+    local.forEach(o => batch.set(this.col().doc(o.id), JSON.parse(JSON.stringify(o))));
+    await batch.commit();
+    toast(`${local.filter(x => x.id !== '_config').length} livros enviados para a nuvem`);
+  },
+  entrar() {
+    const p = new firebase.auth.GoogleAuthProvider();
+    firebase.auth().signInWithPopup(p).catch(() => firebase.auth().signInWithRedirect(p));
+  },
+  sair() { firebase.auth().signOut(); }
+};
+function carregarScript(src) {
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+}
+
+/* ---------------- navegação ---------------- */
+let estado = {v: 'inicio'};
+let filtroEstante = 'todos', buscaEstante = '';
+function ir(v, extra = {}) {
+  estado = Object.assign({v}, extra);
+  history.pushState(estado, '');
+  render(); window.scrollTo(0, 0);
+}
+window.addEventListener('popstate', e => {
+  if ($('#folha').classList.contains('on')) { fecharFolha(true); history.pushState(estado, ''); return; }
+  estado = e.state || {v: 'inicio'}; render(); window.scrollTo(0, 0);
+});
+document.querySelectorAll('.aba').forEach(b => b.onclick = () => ir(b.dataset.v));
+$('#btnNovo').onclick = () => ir('form', {id: null, statusInicial: estado.v === 'desejos' ? 'desejo' : null});
+$('#btnConfig').onclick = () => ir('config');
+
+function render() {
+  const app = $('#app');
+  const aba = ['inicio', 'estante', 'desejos', 'lidos'].includes(estado.v) ? estado.v : (estado.de || '');
+  document.querySelectorAll('.aba').forEach(b => b.classList.toggle('ativa', b.dataset.v === aba));
+  $('#exlibris').textContent = Store.config.nome ? `Ex Libris · ${Store.config.nome}` : 'Ex Libris';
+  const telas = {inicio: telaInicio, estante: telaEstante, desejos: telaDesejos, lidos: telaLidos, livro: telaLivro, form: telaForm, config: telaConfig};
+  // não redesenha o formulário enquanto a pessoa digita (ex.: dado chegou da nuvem)
+  if (estado.v === 'form' && app.dataset.tela === 'form' && app.dataset.formId === String(estado.id)) return;
+  app.dataset.tela = estado.v; app.dataset.formId = String(estado.id);
+  (telas[estado.v] || telaInicio)(app);
+}
+
+/* ---------------- tela: início / lendo ---------------- */
+function telaInicio(app) {
+  const L = Store.livros;
+  const lendo = L.filter(l => l.status === 'lendo').sort((a, b) => (b.atualizado || 0) - (a.atualizado || 0));
+  const ano = anoAtual();
+  const lidosAno = L.filter(l => l.status === 'lido' && (l.fimLeitura || '').startsWith(ano));
+  const meta = num(Store.config.metas?.[ano]);
+  const paraLer = L.filter(l => l.status === 'estante');
+  const cits = L.flatMap(l => (l.citacoes || []).map(c => ({...c, livro: l})));
+  const cit = cits.length ? cits[new Date().getDate() % cits.length] : null;
+
+  if (!L.length) {
+    app.innerHTML = `<div class="ornamento">✦ ✦ ✦</div>
+      <div class="card vazio">${svgLivroAberto}<h3>Sua estante está esperando</h3>
+      <p>Cadastre o primeiro livro — o que você está lendo agora, um que já tem na estante ou um que quer comprar.</p>
+      <button class="btn btn-ouro" onclick="ir('form',{id:null})">Adicionar livro</button></div>`;
+    return;
+  }
+
+  let h = `<div class="sec-tit"><h2>Lendo agora</h2></div>`;
+  if (!lendo.length) {
+    h += `<div class="card vazio" style="padding:22px">${svgLivroAberto}<h3>Nenhuma leitura em andamento</h3>
+      <p class="sub">${paraLer.length ? `Você tem ${paraLer.length} ${paraLer.length === 1 ? 'livro esperando' : 'livros esperando'} na estante.` : 'Que tal começar um livro novo?'}</p>
+      ${paraLer.length ? `<button class="btn btn-linha" onclick="filtroEstante='estante';ir('estante')">Escolher na estante</button>` : ''}</div>`;
+  }
+  lendo.forEach(l => {
+    const p = pct(l);
+    h += `<div class="card lendo">
+      <div onclick="ir('livro',{id:'${l.id}',de:'inicio'})" style="cursor:pointer">${capaHTML(l)}</div>
+      <div class="lendo-info">
+        <h3 onclick="ir('livro',{id:'${l.id}',de:'inicio'})">${esc(l.titulo)}</h3>
+        <div class="autor">${esc(l.autor)}</div>
+        ${l.paginas ? `<div class="barra"><i style="width:${p}%"></i></div>
+          <div class="prog-txt"><span>pág. ${l.paginaAtual || 0} de ${l.paginas}</span><b>${p}%</b></div>`
+          : `<div class="det">Marcador na pág. <b>${l.paginaAtual || 0}</b></div>`}
+        <div class="acoes">
+          <button class="btn btn-sm" onclick="folhaMarcador('${l.id}')">${svgMarcador} Marcar página</button>
+          <button class="btn btn-sm btn-linha" onclick="folhaTerminei('${l.id}')">Terminei!</button>
+        </div>
+      </div></div>`;
+  });
+
+  // meta do ano
+  h += `<div class="sec-tit"><h2>Meta de ${ano}</h2></div>`;
+  if (meta) {
+    const p = Math.min(100, Math.round(lidosAno.length / meta * 100));
+    const r = 32, c = 2 * Math.PI * r;
+    h += `<div class="card meta" onclick="folhaMeta()" style="cursor:pointer">
+      <svg class="anel" viewBox="0 0 78 78"><circle cx="39" cy="39" r="${r}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7"/>
+        <circle cx="39" cy="39" r="${r}" fill="none" stroke="#e2c27a" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c - c * p / 100}" transform="rotate(-90 39 39)"/>
+        <text x="39" y="45" text-anchor="middle" font-size="18" fill="#e2c27a">${p}%</text></svg>
+      <div><h3>${lidosAno.length} de ${meta} livros</h3>
+      <div class="sub">${lidosAno.length >= meta ? 'Meta cumprida! 🎉' : `Faltam ${meta - lidosAno.length} para a meta`} · ${lidosAno.reduce((s, l) => s + num(l.paginas), 0).toLocaleString('pt-BR')} páginas</div></div></div>`;
+  } else {
+    h += `<div class="card meta" onclick="folhaMeta()" style="cursor:pointer"><div style="font-size:34px">🎯</div>
+      <div><h3>Defina sua meta de leitura</h3><div class="sub">Quantos livros quer ler em ${ano}? ${lidosAno.length ? `Você já leu ${lidosAno.length}.` : ''}</div></div></div>`;
+  }
+
+  if (cit) {
+    h += `<div class="sec-tit"><h2>Um trecho guardado</h2></div>
+      <div class="card"><div class="citacao">${esc(cit.texto)}</div>
+      <div class="citacao-fonte">— ${esc(cit.livro.titulo)}${cit.pagina ? `, pág. ${cit.pagina}` : ''}</div></div>`;
+  }
+
+  if (paraLer.length) {
+    h += `<div class="sec-tit"><h2>Esperando na estante</h2></div><div class="grade">`;
+    paraLer.sort((a, b) => (b.atualizado || 0) - (a.atualizado || 0)).slice(0, 6).forEach(l => h += itemGrade(l));
+    h += `<div class="prateleira"></div></div>`;
+  }
+  app.innerHTML = h;
+}
+
+/* ---------------- tela: estante ---------------- */
+function itemGrade(l) {
+  let extra = '';
+  if (l.status === 'lendo') extra = `<span class="selo">Lendo</span>${l.paginas ? `<div class="mini-barra"><i style="width:${pct(l)}%"></i></div>` : ''}`;
+  else if (l.emprestadoPara) extra = `<span class="selo vinho">Emprestado</span>`;
+  else if (l.status === 'lido') extra = l.nota ? `<span class="selo">★ ${l.nota}</span>` : '';
+  return `<div class="grade-item" onclick="ir('livro',{id:'${l.id}',de:'${estado.v}'})">${capaHTML(l, extra)}
+    <div class="t">${esc(l.titulo)}</div><div class="a">${esc(l.autor)}</div></div>`;
+}
+function telaEstante(app) {
+  const tenho = Store.livros.filter(l => l.status !== 'desejo');
+  const filtros = [
+    ['todos', 'Todos', () => true],
+    ['estante', 'Para ler', l => l.status === 'estante'],
+    ['lendo', 'Lendo', l => l.status === 'lendo'],
+    ['lido', 'Lidos', l => l.status === 'lido'],
+    ['comprei', 'Comprados', l => l.origem === 'comprei'],
+    ['ganhei', 'Ganhei', l => l.origem === 'ganhei'],
+    ['emprestados', 'Emprestei', l => !!l.emprestadoPara],
+    ['abandonado', 'Abandonados', l => l.status === 'abandonado']
+  ];
+  const f = filtros.find(x => x[0] === filtroEstante) || filtros[0];
+  const q = buscaEstante.trim().toLowerCase();
+  const lista = tenho.filter(f[2]).filter(l => !q || (l.titulo + ' ' + (l.autor || '') + ' ' + (l.genero || '')).toLowerCase().includes(q))
+    .sort((a, b) => (a.titulo || '').localeCompare(b.titulo || '', 'pt-BR'));
+
+  let h = `<div class="busca">${svgLupa}<input id="qEst" placeholder="Buscar título, autor ou gênero" value="${esc(buscaEstante)}"></div>
+    <div class="chips">${filtros.map(x => {
+      const n = tenho.filter(x[2]).length;
+      return (n || x[0] === 'todos' || x[0] === filtroEstante) ? `<button class="chip ${x[0] === f[0] ? 'ativo' : ''}" data-f="${x[0]}">${x[1]}<em>${n}</em></button>` : '';
+    }).join('')}</div>`;
+  if (!lista.length) {
+    h += `<div class="card vazio" style="margin-top:12px">${svgEstante}<h3>${tenho.length ? 'Nada por aqui' : 'Estante vazia'}</h3>
+      <p class="sub">${tenho.length ? 'Nenhum livro com esse filtro.' : 'Os livros que você comprou ou ganhou aparecem aqui.'}</p></div>`;
+  } else {
+    h += `<div class="grade">`;
+    lista.forEach((l, i) => { h += itemGrade(l); });
+    h += `<div class="prateleira"></div></div>`;
+  }
+  app.innerHTML = h;
+  const inp = $('#qEst');
+  inp.oninput = () => { buscaEstante = inp.value; const pos = inp.selectionStart; render(); const n = $('#qEst'); n.focus(); n.setSelectionRange(pos, pos); };
+  app.querySelectorAll('.chip').forEach(c => c.onclick = () => { filtroEstante = c.dataset.f; render(); });
+}
+
+/* ---------------- tela: desejos ---------------- */
+function telaDesejos(app) {
+  const lista = Store.livros.filter(l => l.status === 'desejo').sort((a, b) => (b.prioridade ? 1 : 0) - (a.prioridade ? 1 : 0) || (b.dataDesejo || '').localeCompare(a.dataDesejo || ''));
+  const total = lista.reduce((s, l) => s + (Number(l.precoEstimado) || 0), 0);
+  let h = `<div class="sec-tit"><h2>Quero comprar</h2></div>`;
+  if (!lista.length) {
+    h += `<div class="card vazio">${svgCoracao}<h3>Lista de desejos vazia</h3><p class="sub">Anote aqui os livros que você quer ter — com onde comprar e o preço que viu.</p>
+      <button class="btn btn-ouro" onclick="ir('form',{id:null,statusInicial:'desejo'})">Adicionar desejo</button></div>`;
+  } else {
+    if (total) h += `<p class="sub" style="margin-top:-4px">${lista.length} ${lista.length === 1 ? 'livro' : 'livros'} · cerca de <b>${dinheiro(total)}</b></p>`;
+    h += `<div class="card" style="padding:4px 14px">`;
+    lista.forEach(l => {
+      h += `<div class="linha-livro" onclick="ir('livro',{id:'${l.id}',de:'desejos'})">${capaHTML(l)}<div class="info">
+        <h3>${l.prioridade ? '<span title="Prioridade" style="color:var(--vinho)">♥</span> ' : ''}${esc(l.titulo)}</h3><div class="autor">${esc(l.autor)}</div>
+        <div class="det">Desde ${fmtData(l.dataDesejo)}${l.ondeComprar ? ` · ${esc(l.ondeComprar)}` : ''}${l.precoEstimado ? ` · ${dinheiro(l.precoEstimado)}` : ''}</div>
+        <div class="acoes" style="padding-top:8px">
+          <button class="btn btn-sm" onclick="event.stopPropagation();folhaAdquiri('${l.id}','comprei')">Comprei</button>
+          <button class="btn btn-sm btn-linha" onclick="event.stopPropagation();folhaAdquiri('${l.id}','ganhei')">Ganhei</button>
+        </div></div></div>`;
+    });
+    h += `</div>`;
+  }
+  app.innerHTML = h;
+}
+
+/* ---------------- tela: lidos + estatísticas ---------------- */
+function telaLidos(app) {
+  const lidos = Store.livros.filter(l => l.status === 'lido').sort((a, b) => (b.fimLeitura || '').localeCompare(a.fimLeitura || ''));
+  const ano = anoAtual();
+  const doAno = lidos.filter(l => (l.fimLeitura || '').startsWith(ano));
+  const notas = lidos.filter(l => l.nota);
+  const media = notas.length ? (notas.reduce((s, l) => s + l.nota, 0) / notas.length).toFixed(1).replace('.', ',') : '–';
+  const gen = {}; lidos.forEach(l => l.genero && (gen[l.genero] = (gen[l.genero] || 0) + 1));
+  const genFav = Object.entries(gen).sort((a, b) => b[1] - a[1])[0];
+  const dias = doAno.filter(l => l.inicioLeitura && l.fimLeitura).map(l => (new Date(l.fimLeitura) - new Date(l.inicioLeitura)) / 864e5 + 1);
+  const mediaDias = dias.length ? Math.round(dias.reduce((a, b) => a + b, 0) / dias.length) : '–';
+
+  let h = `<div class="sec-tit"><h2>Em ${ano}</h2></div>
+    <div class="stats">
+      <div class="stat"><b>${doAno.length}</b><span>livros lidos</span></div>
+      <div class="stat"><b>${doAno.reduce((s, l) => s + num(l.paginas), 0).toLocaleString('pt-BR')}</b><span>páginas</span></div>
+      <div class="stat"><b>${media}</b><span>nota média ★</span></div>
+      <div class="stat"><b>${mediaDias}</b><span>dias por livro (média)</span></div>
+    </div>
+    ${genFav ? `<p class="sub" style="text-align:center;margin-top:10px">Gênero que você mais leu: <b>${esc(genFav[0])}</b></p>` : ''}`;
+  if (!lidos.length) {
+    h += `<div class="card vazio" style="margin-top:16px">${svgEstrela}<h3>Nenhum livro lido ainda</h3><p class="sub">Quando terminar uma leitura, ela aparece aqui com a sua nota.</p></div>`;
+  } else {
+    let anoGrupo = null;
+    h += `<div class="sec-tit"><h2>Livros lidos</h2></div>`;
+    lidos.forEach(l => {
+      const a = (l.fimLeitura || '').slice(0, 4) || 'Sem data';
+      if (a !== anoGrupo) { if (anoGrupo !== null) h += `</div>`; h += `<div class="ano-tit">— ${a} —</div><div class="card" style="padding:4px 14px;margin-top:8px">`; anoGrupo = a; }
+      h += `<div class="linha-livro" onclick="ir('livro',{id:'${l.id}',de:'lidos'})">${capaHTML(l)}<div class="info">
+        <h3>${esc(l.titulo)}</h3><div class="autor">${esc(l.autor)}</div>
+        ${l.nota ? `<div class="estrelas-ro">${estrelasTxt(l.nota)}</div>` : ''}
+        <div class="det">${l.fimLeitura ? 'Terminei em ' + fmtData(l.fimLeitura) : ''}${l.paginas ? ` · ${l.paginas} págs.` : ''}</div></div></div>`;
+    });
+    h += `</div>`;
+  }
+  app.innerHTML = h;
+}
+
+/* ---------------- tela: detalhe do livro ---------------- */
+function telaLivro(app) {
+  const l = Store.get(estado.id);
+  if (!l) { app.innerHTML = `<button class="voltar" onclick="history.back()">${svgVoltar} Voltar</button><div class="card vazio" style="margin-top:12px">Livro não encontrado.</div>`; return; }
+  const st = STATUS[l.status] || STATUS.estante;
+  let h = `<button class="voltar" onclick="history.back()">${svgVoltar} Voltar</button>
+    <div class="det-topo">${capaHTML(l)}<div style="min-width:0;flex:1">
+      <h1>${esc(l.titulo)}</h1><div class="autor" style="font-size:15px">${esc(l.autor)}</div>
+      ${l.nota ? `<div class="estrelas-ro" style="font-size:18px;margin-top:4px">${estrelasTxt(l.nota)}</div>` : ''}
+      <div class="etiquetas"><span class="etq ${st.cor}">${st.nome}</span>
+        ${l.origem ? `<span class="etq">${ORIGEM[l.origem]}</span>` : ''}
+        ${l.genero ? `<span class="etq">${esc(l.genero)}</span>` : ''}
+        ${l.emprestadoPara ? `<span class="etq vinho">Com ${esc(l.emprestadoPara)}</span>` : ''}
+        ${l.releituras ? `<span class="etq">Relido ${l.releituras}×</span>` : ''}</div>
+    </div></div>`;
+
+  // ações principais
+  h += `<div class="acoes" style="margin-top:16px">`;
+  if (l.status === 'desejo') h += `<button class="btn" onclick="folhaAdquiri('${l.id}','comprei')">Comprei</button><button class="btn btn-linha" onclick="folhaAdquiri('${l.id}','ganhei')">Ganhei</button>`;
+  if (l.status === 'estante') h += `<button class="btn btn-ouro" onclick="comecar('${l.id}')">${svgLivroP} Começar a ler</button>`;
+  if (l.status === 'lendo') h += `<button class="btn" onclick="folhaMarcador('${l.id}')">${svgMarcador} Marcar página</button><button class="btn btn-ouro" onclick="folhaTerminei('${l.id}')">Terminei!</button>`;
+  if (l.status === 'lido') h += `<button class="btn btn-linha" onclick="folhaTerminei('${l.id}',true)">Editar nota</button><button class="btn btn-linha" onclick="reler('${l.id}')">Ler de novo</button>`;
+  if (l.status === 'abandonado') h += `<button class="btn btn-ouro" onclick="comecar('${l.id}',true)">Retomar leitura</button>`;
+  if (l.status !== 'desejo' && l.origem !== 'emprestado') h += l.emprestadoPara
+    ? `<button class="btn btn-linha" onclick="devolvido('${l.id}')">Já me devolveram</button>`
+    : `<button class="btn btn-texto" onclick="folhaEmprestar('${l.id}')">Emprestar</button>`;
+  h += `</div>`;
+
+  // progresso
+  if (l.status === 'lendo' || l.status === 'abandonado') {
+    const p = pct(l);
+    h += `<div class="sec-tit"><h2>Leitura</h2></div><div class="card">
+      ${l.paginas ? `<div class="prog-txt"><span>Marcador na pág. <b>${l.paginaAtual || 0}</b> de ${l.paginas}</span><b>${p}%</b></div><div class="barra"><i style="width:${p}%"></i></div>`
+        : `<div>Marcador na pág. <b>${l.paginaAtual || 0}</b> <span class="sub">(cadastre o total de páginas para ver a %)</span></div>`}
+      <div class="det">Comecei em ${fmtData(l.inicioLeitura) || '—'}${l.paginas && l.paginaAtual && l.inicioLeitura ? ' · ' + previsao(l) : ''}</div>
+      ${(l.historico || []).length ? `<details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Histórico de leitura</summary><ul class="historico">${[...l.historico].reverse().map(x => `<li><span>${fmtData(x.data)}</span><span>pág. ${x.pagina}</span></li>`).join('')}</ul></details>` : ''}
+      ${l.status === 'lendo' ? `<div class="acoes"><button class="btn btn-sm btn-perigo" onclick="abandonar('${l.id}')">Abandonar leitura</button></div>` : ''}
+    </div>`;
+  }
+
+  // nota / resenha
+  if (l.status !== 'desejo') {
+    h += `<div class="sec-tit"><h2>${l.status === 'lido' ? 'O que achei' : 'Minhas anotações'}</h2></div><div class="card">
+      ${l.resenha ? `<div class="resenha">${esc(l.resenha)}</div>` : `<p class="sub" style="margin:0">${l.status === 'lido' ? 'Escreva o que achou do livro.' : 'Anote impressões enquanto lê.'}</p>`}
+      <div class="acoes"><button class="btn btn-sm btn-linha" onclick="folhaResenha('${l.id}')">${l.resenha ? 'Editar' : 'Escrever'}</button></div></div>`;
+
+    h += `<div class="sec-tit"><h2>Trechos favoritos</h2></div><div class="card">
+      ${(l.citacoes || []).map((c, i) => `<div class="cit-item">${esc(c.texto)}<small><span>${c.pagina ? 'pág. ' + c.pagina : ''}</span><button class="btn btn-texto btn-sm" onclick="removerCitacao('${l.id}',${i})">remover</button></small></div>`).join('') || '<p class="sub" style="margin:0">Guarde frases que marcaram você.</p>'}
+      <div class="acoes"><button class="btn btn-sm btn-linha" onclick="folhaCitacao('${l.id}')">+ Trecho</button></div></div>`;
+  }
+
+  // ficha
+  const ficha = [];
+  if (l.paginas) ficha.push(['Páginas', l.paginas]);
+  if (l.editora) ficha.push(['Editora', esc(l.editora)]);
+  if (l.isbn) ficha.push(['ISBN', esc(l.isbn)]);
+  if (l.status === 'desejo') {
+    ficha.push(['Na lista desde', fmtData(l.dataDesejo)]);
+    if (l.ondeComprar) ficha.push(['Onde comprar', esc(l.ondeComprar)]);
+    if (l.precoEstimado) ficha.push(['Preço visto', dinheiro(l.precoEstimado)]);
+  }
+  if (l.origem === 'comprei') { ficha.push(['Comprei em', fmtData(l.dataAquisicao) || '—']); if (l.ondeComprei) ficha.push(['Onde', esc(l.ondeComprei)]); if (l.preco) ficha.push(['Paguei', dinheiro(l.preco)]); }
+  if (l.origem === 'ganhei') { ficha.push(['Ganhei em', fmtData(l.dataAquisicao) || '—']); if (l.deQuem) ficha.push(['De', esc(l.deQuem)]); if (l.ocasiao) ficha.push(['Ocasião', esc(l.ocasiao)]); }
+  if (l.origem === 'emprestado') { ficha.push(['Peguei emprestado', fmtData(l.dataAquisicao) || '—']); if (l.deQuem) ficha.push(['De', esc(l.deQuem)]); }
+  if (l.emprestadoPara) ficha.push(['Emprestei para', `${esc(l.emprestadoPara)} em ${fmtData(l.dataEmprestimo)}`]);
+  if (l.inicioLeitura && l.status === 'lido') ficha.push(['Li entre', `${fmtData(l.inicioLeitura)} e ${fmtData(l.fimLeitura)}`]);
+  if (ficha.length) h += `<div class="sec-tit"><h2>Ficha</h2></div><div class="card"><dl class="ficha" style="margin:0">${ficha.map(f => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl></div>`;
+
+  h += `<div class="acoes" style="margin-top:18px;justify-content:space-between">
+    <button class="btn btn-linha" onclick="ir('form',{id:'${l.id}',de:'${estado.de || ''}'})">Editar livro</button>
+    <button class="btn btn-texto" style="color:var(--vinho)" onclick="excluirLivro('${l.id}')">Excluir</button></div>`;
+  app.innerHTML = h;
+}
+function previsao(l) {
+  const dias = Math.max(1, (new Date(hoje()) - new Date(l.inicioLeitura)) / 864e5 + 1);
+  const ritmo = l.paginaAtual / dias;
+  if (ritmo <= 0) return '';
+  const faltam = Math.ceil((l.paginas - l.paginaAtual) / ritmo);
+  return `~${Math.round(ritmo)} págs./dia${faltam > 0 ? ` · termina em ~${faltam} ${faltam === 1 ? 'dia' : 'dias'}` : ''}`;
+}
+
+/* ---------------- ações ---------------- */
+function comecar(id, retomar) {
+  const l = Store.get(id);
+  l.status = 'lendo';
+  if (!retomar || !l.inicioLeitura) l.inicioLeitura = hoje();
+  if (!retomar) { l.paginaAtual = 0; l.historico = []; }
+  Store.salvar(l); toast('Boa leitura! 📖');
+}
+function reler(id) {
+  const l = Store.get(id);
+  l.releituras = (l.releituras || 0) + 1;
+  l.status = 'lendo'; l.inicioLeitura = hoje(); l.paginaAtual = 0; l.historico = [];
+  Store.salvar(l); toast('Releitura começada');
+}
+async function abandonar(id) {
+  if (!await confirmar('Abandonar a leitura?', 'O livro fica marcado como abandonado. Você pode retomar quando quiser.', 'Abandonar')) return;
+  const l = Store.get(id); l.status = 'abandonado'; Store.salvar(l);
+}
+function devolvido(id) { const l = Store.get(id); delete l.emprestadoPara; delete l.dataEmprestimo; Store.salvar(l); toast('Voltou para a estante'); }
+function removerCitacao(id, i) { const l = Store.get(id); l.citacoes.splice(i, 1); Store.salvar(l); }
+async function excluirLivro(id) {
+  const l = Store.get(id);
+  if (!await confirmar('Excluir livro?', `"${l.titulo}" sai da sua estante. Isso não pode ser desfeito.`, 'Excluir')) return;
+  Store.excluir(id); history.back(); toast('Livro excluído');
+}
+
+/* ---------------- folhas (janelas de baixo) ---------------- */
+function abrirFolha(html) {
+  const f = $('#folha'); f.innerHTML = `<div class="puxador"></div>` + html;
+  f.classList.add('on'); $('#fundo').classList.add('on');
+  return f;
+}
+function fecharFolha() {
+  $('#folha').classList.remove('on'); $('#fundo').classList.remove('on');
+  if (window._stream) { window._stream.getTracks().forEach(t => t.stop()); window._stream = null; }
+}
+$('#fundo').onclick = fecharFolha;
+
+function confirmar(titulo, texto, ok) {
+  return new Promise(res => {
+    const f = abrirFolha(`<h2>${esc(titulo)}</h2><p class="sub">${esc(texto)}</p>
+      <div class="duas" style="margin-top:14px"><button class="btn btn-linha" id="cNao">Cancelar</button><button class="btn btn-vinho" id="cSim">${esc(ok)}</button></div>`);
+    f.querySelector('#cNao').onclick = () => { fecharFolha(); res(false); };
+    f.querySelector('#cSim').onclick = () => { fecharFolha(); res(true); };
+  });
+}
+
+function folhaMarcador(id) {
+  const l = Store.get(id);
+  const max = l.paginas || 9999;
+  const f = abrirFolha(`<h2>Onde você parou?</h2><p class="sub" style="margin:0">${esc(l.titulo)}</p>
+    <div class="pag-grande"><span class="sub">pág.</span><input id="pg" type="number" inputmode="numeric" min="0" max="${max}" value="${l.paginaAtual || 0}">${l.paginas ? `<span class="sub">de ${l.paginas}</span>` : ''}</div>
+    ${l.paginas ? `<input type="range" id="rg" min="0" max="${l.paginas}" value="${l.paginaAtual || 0}"><div class="prog-txt"><span>0</span><b id="pc">${pct(l)}%</b><span>${l.paginas}</span></div>` : ''}
+    <div class="passos"><button class="btn btn-linha btn-sm" data-d="-10">−10</button><button class="btn btn-linha btn-sm" data-d="-1">−1</button><button class="btn btn-linha btn-sm" data-d="1">+1</button><button class="btn btn-linha btn-sm" data-d="10">+10</button><button class="btn btn-linha btn-sm" data-d="50">+50</button></div>
+    <button class="btn btn-bloco" id="ok" style="margin-top:10px">Salvar marcador</button>`);
+  const pg = f.querySelector('#pg'), rg = f.querySelector('#rg'), pc = f.querySelector('#pc');
+  const set = v => { v = Math.max(0, Math.min(max, v)); pg.value = v; if (rg) { rg.value = v; pc.textContent = Math.round(v / l.paginas * 100) + '%'; } };
+  pg.oninput = () => set(num(pg.value));
+  if (rg) rg.oninput = () => set(num(rg.value));
+  f.querySelectorAll('[data-d]').forEach(b => b.onclick = () => set(num(pg.value) + num(b.dataset.d)));
+  f.querySelector('#ok').onclick = () => {
+    const v = Math.max(0, Math.min(max, num(pg.value)));
+    l.paginaAtual = v;
+    l.historico = (l.historico || []).filter(x => x.data !== hoje());
+    l.historico.push({data: hoje(), pagina: v});
+    Store.salvar(l); fecharFolha();
+    if (l.paginas && v >= l.paginas) setTimeout(() => folhaTerminei(id), 300);
+    else toast(`Marcador na página ${v} ✓`);
+  };
+  setTimeout(() => pg.select(), 300);
+}
+
+function folhaTerminei(id, soEditar) {
+  const l = Store.get(id);
+  let nota = l.nota || 0;
+  const f = abrirFolha(`<h2>${soEditar ? 'Sua avaliação' : 'Terminou! 🎉'}</h2><p class="sub" style="margin:0">${esc(l.titulo)}</p>
+    <div class="campo"><label>Sua nota</label><div class="estrelas" id="est">${[1,2,3,4,5].map(n => `<button data-n="${n}">★</button>`).join('')}</div></div>
+    <div class="campo"><label>O que achou do livro?</label><textarea id="res" placeholder="Personagens, sentimentos, o que ficou com você...">${esc(l.resenha || '')}</textarea></div>
+    <div class="duas"><div class="campo"><label>Comecei em</label><input type="date" id="ini" value="${l.inicioLeitura || ''}"></div>
+    <div class="campo"><label>Terminei em</label><input type="date" id="fim" value="${l.fimLeitura || hoje()}"></div></div>
+    <button class="btn btn-ouro btn-bloco" id="ok" style="margin-top:16px">${soEditar ? 'Salvar' : 'Guardar na estante de lidos'}</button>`);
+  const pinta = () => f.querySelectorAll('#est button').forEach(b => b.classList.toggle('on', num(b.dataset.n) <= nota));
+  f.querySelectorAll('#est button').forEach(b => b.onclick = () => { nota = num(b.dataset.n) === nota ? 0 : num(b.dataset.n); pinta(); });
+  pinta();
+  f.querySelector('#ok').onclick = () => {
+    l.nota = nota || null; l.resenha = f.querySelector('#res').value.trim();
+    l.inicioLeitura = f.querySelector('#ini').value || l.inicioLeitura || null;
+    l.fimLeitura = f.querySelector('#fim').value || hoje();
+    if (!soEditar) { l.status = 'lido'; if (l.paginas) l.paginaAtual = l.paginas; }
+    Store.salvar(l); fecharFolha(); toast(soEditar ? 'Salvo' : 'Mais um para a coleção! 📚');
+  };
+}
+
+function folhaResenha(id) {
+  const l = Store.get(id);
+  const f = abrirFolha(`<h2>${l.status === 'lido' ? 'O que achei' : 'Minhas anotações'}</h2><p class="sub" style="margin:0">${esc(l.titulo)}</p>
+    <div class="campo"><textarea id="res" style="min-height:200px">${esc(l.resenha || '')}</textarea></div>
+    <button class="btn btn-bloco" id="ok" style="margin-top:12px">Salvar</button>`);
+  f.querySelector('#ok').onclick = () => { l.resenha = f.querySelector('#res').value.trim(); Store.salvar(l); fecharFolha(); };
+}
+
+function folhaCitacao(id) {
+  const l = Store.get(id);
+  const f = abrirFolha(`<h2>Guardar um trecho</h2><p class="sub" style="margin:0">${esc(l.titulo)}</p>
+    <div class="campo"><label>Trecho</label><textarea id="tx" placeholder="Copie aqui a frase que marcou você"></textarea></div>
+    <div class="campo"><label>Página</label><input id="pg" type="number" inputmode="numeric" value="${l.status === 'lendo' ? (l.paginaAtual || '') : ''}"></div>
+    <button class="btn btn-bloco" id="ok" style="margin-top:14px">Guardar trecho</button>`);
+  f.querySelector('#ok').onclick = () => {
+    const t = f.querySelector('#tx').value.trim(); if (!t) return toast('Escreva o trecho');
+    (l.citacoes = l.citacoes || []).push({texto: t, pagina: num(f.querySelector('#pg').value) || null, data: hoje()});
+    Store.salvar(l); fecharFolha(); toast('Trecho guardado ✓');
+  };
+}
+
+function folhaAdquiri(id, tipo) {
+  const l = Store.get(id);
+  const f = abrirFolha(`<h2>${tipo === 'comprei' ? 'Comprei! 🛍️' : 'Ganhei! 🎁'}</h2><p class="sub" style="margin:0">${esc(l.titulo)}</p>
+    <div class="campo"><label>Data</label><input type="date" id="dt" value="${hoje()}"></div>
+    ${tipo === 'comprei'
+      ? `<div class="duas"><div class="campo"><label>Onde comprei</label><input id="onde" value="${esc(l.ondeComprar || '')}"></div><div class="campo"><label>Quanto paguei (R$)</label><input id="preco" type="number" step="0.01" inputmode="decimal" value="${l.precoEstimado || ''}"></div></div>`
+      : `<div class="campo"><label>Quem me deu</label><input id="quem"></div><div class="campo"><label>Ocasião (opcional)</label><input id="oc" placeholder="Aniversário, Natal, amigo secreto..."></div>`}
+    <button class="btn btn-bloco" id="ok" style="margin-top:16px">Colocar na estante</button>`);
+  f.querySelector('#ok').onclick = () => {
+    l.status = 'estante'; l.origem = tipo; l.dataAquisicao = f.querySelector('#dt').value || hoje();
+    if (tipo === 'comprei') { l.ondeComprei = f.querySelector('#onde').value.trim(); l.preco = parseFloat(f.querySelector('#preco').value) || null; }
+    else { l.deQuem = f.querySelector('#quem').value.trim(); l.ocasiao = f.querySelector('#oc').value.trim(); }
+    Store.salvar(l); fecharFolha(); toast('Agora ele está na sua estante 📚');
+  };
+}
+
+function folhaEmprestar(id) {
+  const l = Store.get(id);
+  const f = abrirFolha(`<h2>Emprestar livro</h2><p class="sub" style="margin:0">Para não esquecer com quem ele está.</p>
+    <div class="campo"><label>Para quem</label><input id="quem"></div>
+    <div class="campo"><label>Data</label><input type="date" id="dt" value="${hoje()}"></div>
+    <button class="btn btn-bloco" id="ok" style="margin-top:16px">Salvar</button>`);
+  f.querySelector('#ok').onclick = () => {
+    const q = f.querySelector('#quem').value.trim(); if (!q) return toast('Para quem você emprestou?');
+    l.emprestadoPara = q; l.dataEmprestimo = f.querySelector('#dt').value || hoje();
+    Store.salvar(l); fecharFolha();
+  };
+}
+
+function folhaMeta() {
+  const ano = anoAtual();
+  const f = abrirFolha(`<h2>Meta de leitura</h2><p class="sub" style="margin:0">Quantos livros você quer ler em ${ano}?</p>
+    <div class="pag-grande"><input id="m" type="number" inputmode="numeric" min="0" value="${num(Store.config.metas?.[ano]) || 12}"><span class="sub">livros</span></div>
+    <div class="passos">${[6, 12, 24, 52].map(n => `<button class="btn btn-linha btn-sm" data-n="${n}">${n}</button>`).join('')}</div>
+    <button class="btn btn-ouro btn-bloco" id="ok" style="margin-top:10px">Salvar meta</button>`);
+  f.querySelectorAll('[data-n]').forEach(b => b.onclick = () => f.querySelector('#m').value = b.dataset.n);
+  f.querySelector('#ok').onclick = () => {
+    Store.config.metas = Object.assign({}, Store.config.metas, {[ano]: num(f.querySelector('#m').value)});
+    Store.salvarConfig(); fecharFolha();
+  };
+}
+
+/* ---------------- tela: cadastro / edição ---------------- */
+function telaForm(app) {
+  const ed = estado.id ? Store.get(estado.id) : null;
+  const l = ed ? JSON.parse(JSON.stringify(ed)) : {status: estado.statusInicial || 'estante', origem: 'comprei', dataAquisicao: hoje()};
+  let capa = l.capa || '';
+  const temScanner = 'BarcodeDetector' in window && navigator.mediaDevices;
+
+  app.innerHTML = `<button class="voltar" onclick="history.back()">${svgVoltar} ${ed ? 'Voltar' : 'Cancelar'}</button>
+    <h2 style="font-size:24px;margin-top:6px">${ed ? 'Editar livro' : 'Novo livro'}</h2>
+    ${ed ? '' : `<div class="card" style="margin-top:14px;background:var(--papel-2)">
+      <label style="font-weight:700;font-size:14px;color:var(--verde)">Buscar na internet</label>
+      <p class="sub" style="margin:2px 0 8px">Digite o título ou o ISBN (código de barras) e eu preencho capa, autor e páginas.</p>
+      <div style="display:flex;gap:8px"><input id="qOnline" style="flex:1;min-width:0;border:1px solid var(--linha);border-radius:10px;padding:10px 12px" placeholder="Ex.: O Pequeno Príncipe">
+      <button class="btn" id="bBuscar">${svgLupa}</button>${temScanner ? `<button class="btn btn-linha" id="bScan" title="Ler código de barras">${svgBarras}</button>` : ''}</div>
+      <div id="resBusca"></div></div>`}
+
+    <div class="campo"><label>Capa</label><div class="capa-form"><div id="capaPrev"></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label class="btn btn-linha btn-sm" style="cursor:pointer">${svgCamera} Foto da capa<input type="file" accept="image/*" id="fCapa" hidden></label>
+        <button class="btn btn-texto btn-sm ${capa ? '' : 'hidden'}" id="bTiraCapa">Remover capa</button></div></div></div>
+
+    <div class="campo"><label>Título *</label><input id="titulo" value="${esc(l.titulo || '')}" autocomplete="off"></div>
+    <div class="campo"><label>Autor(a)</label><input id="autor" value="${esc(l.autor || '')}" autocomplete="off"></div>
+    <div class="duas"><div class="campo"><label>Nº de páginas</label><input id="paginas" type="number" inputmode="numeric" value="${l.paginas || ''}"></div>
+      <div class="campo"><label>Gênero</label><input id="genero" list="generos" value="${esc(l.genero || '')}"></div></div>
+    <datalist id="generos">${GENEROS.map(g => `<option value="${g}">`).join('')}</datalist>
+    <div class="duas"><div class="campo"><label>Editora</label><input id="editora" value="${esc(l.editora || '')}"></div>
+      <div class="campo"><label>ISBN</label><input id="isbn" inputmode="numeric" value="${esc(l.isbn || '')}"></div></div>
+
+    <div class="campo"><label>Situação</label><div class="seg" id="segStatus">${Object.entries(STATUS).map(([k, v]) => `<button data-s="${k}" class="${l.status === k ? 'on' : ''}">${v.nome}</button>`).join('')}</div></div>
+
+    <div id="blocoDesejo">
+      <div class="duas"><div class="campo"><label>Onde comprar</label><input id="ondeComprar" value="${esc(l.ondeComprar || '')}" placeholder="Amazon, livraria..."></div>
+      <div class="campo"><label>Preço visto (R$)</label><input id="precoEstimado" type="number" step="0.01" inputmode="decimal" value="${l.precoEstimado || ''}"></div></div>
+      <div class="campo"><label style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="checkbox" id="prioridade" style="width:auto" ${l.prioridade ? 'checked' : ''}> Prioridade (quero muito!)</label></div>
+    </div>
+
+    <div id="blocoTenho">
+      <div class="campo"><label>Como chegou até mim</label><div class="seg" id="segOrigem">${Object.entries(ORIGEM).map(([k, v]) => `<button data-o="${k}" class="${l.origem === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
+      <div class="campo"><label>Data</label><input id="dataAquisicao" type="date" value="${l.dataAquisicao || ''}"></div>
+      <div id="oComprei" class="duas"><div class="campo"><label>Onde comprei</label><input id="ondeComprei" value="${esc(l.ondeComprei || '')}"></div>
+        <div class="campo"><label>Quanto paguei (R$)</label><input id="preco" type="number" step="0.01" inputmode="decimal" value="${l.preco || ''}"></div></div>
+      <div id="oQuem"><div class="campo"><label id="lblQuem">Quem me deu</label><input id="deQuem" value="${esc(l.deQuem || '')}"></div>
+        <div class="campo" id="cOcasiao"><label>Ocasião</label><input id="ocasiao" value="${esc(l.ocasiao || '')}" placeholder="Aniversário, Natal..."></div></div>
+    </div>
+
+    <div id="blocoLendo" class="duas"><div class="campo"><label>Comecei a ler em</label><input id="inicioLeitura" type="date" value="${l.inicioLeitura || hoje()}"></div>
+      <div class="campo"><label>Estou na página</label><input id="paginaAtual" type="number" inputmode="numeric" value="${l.paginaAtual || ''}"></div></div>
+    <div id="blocoLido" class="duas"><div class="campo"><label>Comecei em</label><input id="inicioLeitura2" type="date" value="${l.inicioLeitura || ''}"></div>
+      <div class="campo"><label>Terminei em</label><input id="fimLeitura" type="date" value="${l.fimLeitura || hoje()}"></div></div>
+
+    <button class="btn btn-ouro btn-bloco" id="bSalvar" style="margin-top:22px">${ed ? 'Salvar alterações' : 'Guardar na estante'}</button>`;
+
+  const v = id => app.querySelector('#' + id);
+  const pintaCapa = () => {
+    v('capaPrev').innerHTML = capaHTML({capa, titulo: v('titulo').value || 'Título', autor: v('autor').value});
+    v('bTiraCapa').classList.toggle('hidden', !capa);
+  };
+  const ajusta = () => {
+    const s = l.status, o = l.origem;
+    v('blocoDesejo').classList.toggle('hidden', s !== 'desejo');
+    v('blocoTenho').classList.toggle('hidden', s === 'desejo');
+    v('oComprei').classList.toggle('hidden', o !== 'comprei');
+    v('oQuem').classList.toggle('hidden', o === 'comprei');
+    v('lblQuem').textContent = o === 'ganhei' ? 'Quem me deu' : 'De quem peguei emprestado';
+    v('cOcasiao').classList.toggle('hidden', o !== 'ganhei');
+    v('blocoLendo').classList.toggle('hidden', s !== 'lendo');
+    v('blocoLido').classList.toggle('hidden', s !== 'lido');
+  };
+  pintaCapa(); ajusta();
+  v('titulo').addEventListener('input', () => { if (!capa) pintaCapa(); });
+  v('segStatus').querySelectorAll('button').forEach(b => b.onclick = () => { l.status = b.dataset.s; v('segStatus').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); ajusta(); });
+  v('segOrigem').querySelectorAll('button').forEach(b => b.onclick = () => { l.origem = b.dataset.o; v('segOrigem').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); ajusta(); });
+  v('fCapa').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    try { capa = await comprimirImagem(file); pintaCapa(); } catch (err) { toast('Não consegui abrir a foto'); }
+  };
+  v('bTiraCapa').onclick = () => { capa = ''; pintaCapa(); };
+
+  if (!ed) {
+    const buscar = async () => {
+      const q = v('qOnline').value.trim(); if (!q) return;
+      v('resBusca').innerHTML = `<p class="sub" style="margin:10px 0 0">Procurando...</p>`;
+      try {
+        const res = await buscarLivros(q);
+        if (!res.length) { v('resBusca').innerHTML = `<p class="sub" style="margin:10px 0 0">Não encontrei. Preencha à mão logo abaixo.</p>`; return; }
+        v('resBusca').innerHTML = `<div class="res-busca">${res.map((r, i) => `<div class="res-item" data-i="${i}">${capaHTML(r)}<div><b>${esc(r.titulo)}</b><span>${esc(r.autor)}${r.ano ? ' · ' + r.ano : ''}${r.paginas ? ' · ' + r.paginas + ' págs.' : ''}</span></div></div>`).join('')}</div>`;
+        v('resBusca').querySelectorAll('.res-item').forEach(it => it.onclick = () => {
+          const r = res[num(it.dataset.i)];
+          v('titulo').value = r.titulo; v('autor').value = r.autor || ''; v('paginas').value = r.paginas || '';
+          v('editora').value = r.editora || ''; v('isbn').value = r.isbn || ''; if (r.genero && !v('genero').value) v('genero').value = r.genero;
+          if (r.capa) capa = r.capa;
+          pintaCapa(); v('resBusca').innerHTML = `<p class="sub" style="margin:10px 0 0">✓ Dados preenchidos. Confira abaixo e, se quiser, tire uma foto da sua capa.</p>`;
+        });
+      } catch (e) { v('resBusca').innerHTML = `<p class="sub" style="margin:10px 0 0">Sem conexão para buscar agora. Preencha à mão.</p>`; }
+    };
+    v('bBuscar').onclick = buscar;
+    v('qOnline').onkeydown = e => { if (e.key === 'Enter') buscar(); };
+    if (v('bScan')) v('bScan').onclick = () => lerCodigo(isbn => { v('qOnline').value = isbn; buscar(); });
+  }
+
+  v('bSalvar').onclick = () => {
+    const titulo = v('titulo').value.trim();
+    if (!titulo) { toast('Coloque pelo menos o título'); v('titulo').focus(); return; }
+    const antes = ed ? ed.status : null;
+    Object.assign(l, {
+      id: l.id || novoId(), titulo, autor: v('autor').value.trim(), capa: capa || null,
+      paginas: num(v('paginas').value) || null, genero: v('genero').value.trim(), editora: v('editora').value.trim(), isbn: v('isbn').value.trim()
+    });
+    if (!l.criado) l.criado = Date.now();
+    if (l.status === 'desejo') {
+      l.ondeComprar = v('ondeComprar').value.trim(); l.precoEstimado = parseFloat(v('precoEstimado').value) || null;
+      l.prioridade = v('prioridade').checked; l.dataDesejo = l.dataDesejo || hoje();
+    } else {
+      l.dataAquisicao = v('dataAquisicao').value || null;
+      if (l.origem === 'comprei') { l.ondeComprei = v('ondeComprei').value.trim(); l.preco = parseFloat(v('preco').value) || null; }
+      else { l.deQuem = v('deQuem').value.trim(); l.ocasiao = l.origem === 'ganhei' ? v('ocasiao').value.trim() : ''; }
+    }
+    if (l.status === 'lendo') {
+      l.inicioLeitura = v('inicioLeitura').value || hoje();
+      const pa = num(v('paginaAtual').value);
+      if (pa !== (l.paginaAtual || 0)) { l.historico = (l.historico || []).filter(x => x.data !== hoje()); l.historico.push({data: hoje(), pagina: pa}); }
+      l.paginaAtual = pa;
+    }
+    if (l.status === 'lido') {
+      l.inicioLeitura = v('inicioLeitura2').value || l.inicioLeitura || null;
+      l.fimLeitura = v('fimLeitura').value || hoje();
+      if (l.paginas) l.paginaAtual = l.paginas;
+    }
+    Store.salvar(l);
+    toast(ed ? 'Alterações salvas' : 'Livro guardado 📚');
+    estado = {v: 'livro', id: l.id, de: estado.de};
+    history.replaceState(estado, '');
+    render(); window.scrollTo(0, 0);
+    if (!ed && l.status === 'lido' && antes !== 'lido') setTimeout(() => folhaTerminei(l.id, true), 300);
+  };
+}
+
+function comprimirImagem(file, max = 520) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.75));
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+
+async function buscarLivros(q) {
+  const limpo = q.replace(/[-\s]/g, '');
+  const ehIsbn = /^(\d{9}[\dXx]|\d{13})$/.test(limpo);
+  const url = 'https://www.googleapis.com/books/v1/volumes?printType=books&maxResults=10&q=' + encodeURIComponent(ehIsbn ? 'isbn:' + limpo : q);
+  const r = await fetch(url); const j = await r.json();
+  return (j.items || []).map(it => {
+    const v = it.volumeInfo || {};
+    const ids = v.industryIdentifiers || [];
+    const isbn = (ids.find(x => x.type === 'ISBN_13') || ids.find(x => x.type === 'ISBN_10') || {}).identifier || '';
+    let capa = v.imageLinks?.thumbnail || v.imageLinks?.smallThumbnail || '';
+    capa = capa ? capa.replace('http://', 'https://').replace('&edge=curl', '') : (isbn ? `https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg` : '');
+    return {titulo: v.title + (v.subtitle ? ': ' + v.subtitle : ''), autor: (v.authors || []).join(', '), paginas: v.pageCount || null,
+      editora: v.publisher || '', isbn, capa, ano: (v.publishedDate || '').slice(0, 4), genero: ''};
+  });
+}
+
+async function lerCodigo(aoLer) {
+  const f = abrirFolha(`<h2>Aponte para o código de barras</h2><p class="sub" style="margin:0 0 10px">Fica atrás do livro, perto do preço.</p><video class="scanner" id="vid" playsinline muted></video>
+    <button class="btn btn-linha btn-bloco" style="margin-top:12px" onclick="fecharFolha()">Cancelar</button>`);
+  try {
+    const det = new BarcodeDetector({formats: ['ean_13']});
+    const st = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}});
+    window._stream = st;
+    const vid = f.querySelector('#vid'); vid.srcObject = st; await vid.play();
+    const loop = async () => {
+      if (!window._stream) return;
+      try {
+        const cods = await det.detect(vid);
+        const c = cods.find(x => /^97[89]/.test(x.rawValue));
+        if (c) { fecharFolha(); aoLer(c.rawValue); return; }
+      } catch (e) {}
+      setTimeout(loop, 250);
+    };
+    loop();
+  } catch (e) { fecharFolha(); toast('Não consegui abrir a câmera'); }
+}
+
+/* ---------------- tela: configurações ---------------- */
+function telaConfig(app) {
+  const L = Store.livros;
+  let h = `<button class="voltar" onclick="history.back()">${svgVoltar} Voltar</button>
+    <h2 style="font-size:24px;margin-top:6px">Configurações</h2>
+    <div class="card" style="margin-top:14px"><div class="campo" style="margin-top:0"><label>Nome no Ex Libris</label><input id="nome" value="${esc(Store.config.nome || '')}"></div>
+    <p class="sub" style="margin:8px 0 0">“Ex libris” quer dizer “dos livros de…” — era o selo que se colava nos livros de uma biblioteca.</p></div>
+
+    <div class="sec-tit"><h2>Sincronização</h2></div><div class="card">`;
+  if (!FIREBASE_CONFIG) h += `<p style="margin:0">Seus livros estão guardados <b>neste aparelho</b>.</p><p class="sub">Para ver no celular e no computador, é só colar a configuração do Firebase no começo do arquivo <code>index.html</code> (o passo a passo está no LEIA-ME).</p>`;
+  else if (!window.firebase) h += `<p class="sub" style="margin:0">Conectando…</p>`;
+  else if (Store.user) h += `<p style="margin:0">Sincronizando como <b>${esc(Store.user.email)}</b> ✓</p><div class="acoes"><button class="btn btn-linha btn-sm" onclick="Store.sair()">Sair</button></div>`;
+  else h += `<p style="margin:0">Entre com sua conta Google para sincronizar entre aparelhos. Os livros já cadastrados aqui são enviados para a nuvem.</p><div class="acoes"><button class="btn" onclick="Store.entrar()">Entrar com Google</button></div>`;
+  h += `</div>
+    <div class="sec-tit"><h2>Cópia de segurança</h2></div><div class="card">
+      <p class="sub" style="margin-top:0">${L.length} ${L.length === 1 ? 'livro cadastrado' : 'livros cadastrados'}. Salve uma cópia de vez em quando.</p>
+      <div class="acoes"><button class="btn btn-sm" id="bExp">Baixar cópia</button>
+      <label class="btn btn-sm btn-linha" style="cursor:pointer">Restaurar cópia<input type="file" accept=".json,application/json" id="fImp" hidden></label></div></div>
+    <div class="ornamento">✦ ✦ ✦</div><p class="sub" style="text-align:center">Minha Estante · v1</p>`;
+  app.innerHTML = h;
+  $('#nome').onchange = e => { Store.config.nome = e.target.value.trim(); Store.salvarConfig(); };
+  $('#bExp').onclick = () => {
+    const dados = JSON.stringify({app: 'minha-estante', versao: 1, data: hoje(), config: Store.config, livros: Store.livros}, null, 1);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([dados], {type: 'application/json'}));
+    a.download = `minha-estante-${hoje()}.json`; a.click();
+  };
+  $('#fImp').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      const j = JSON.parse(await file.text());
+      if (!Array.isArray(j.livros)) throw 0;
+      if (!await confirmar('Restaurar cópia?', `${j.livros.length} livros desta cópia serão gravados. Livros com o mesmo cadastro serão substituídos.`, 'Restaurar')) return;
+      for (const l of j.livros) await Store.gravar(l);
+      if (j.config) { Store.config = Object.assign(Store.config, j.config); await Store.gravar(Object.assign({}, Store.config, {id: '_config'})); }
+      if (Store.modo === 'local') Store.aplicar(await IDB.all());
+      render(); toast('Cópia restaurada ✓');
+    } catch (err) { toast('Arquivo de cópia inválido'); }
+  };
+}
+
+/* ---------------- ícones ---------------- */
+const svgLupa = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>`;
+const svgVoltar = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`;
+const svgMarcador = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>`;
+const svgLivroP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>`;
+const svgCamera = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>`;
+const svgBarras = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12"/></svg>`;
+const svgLivroAberto = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16c8-4 18-4 26 2 8-6 18-6 26-2v34c-8-4-18-4-26 2-8-6-18-6-26-2z"/><path d="M32 18v34"/><path d="M12 24c5-1.5 10-1 14 1M12 31c5-1.5 10-1 14 1M38 25c4-2 9-2.5 14-1M38 32c4-2 9-2.5 14-1" opacity=".6"/></svg>`;
+const svgEstante = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="10" y="14" width="9" height="38" rx="1"/><rect x="21" y="10" width="9" height="42" rx="1"/><path d="M34 16l8-2 8 36-8 2z"/><path d="M6 54h52"/></svg>`;
+const svgCoracao = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M54 14a13 13 0 0 0-19 0l-3 3-3-3a13 13 0 0 0-19 19l3 3 19 18 19-18 3-3a13 13 0 0 0 0-19z"/></svg>`;
+const svgEstrela = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M32 6l8 17 18 2-13.5 12.5L48 56 32 47 16 56l3.5-18.5L6 25l18-2z"/></svg>`;
+
+/* ---------------- início ---------------- */
+history.replaceState(estado, '');
+Store.init();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

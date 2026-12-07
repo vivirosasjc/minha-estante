@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0" stop-color="#2d5443"/>
+      <stop offset="1" stop-color="#15291f"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2c27a"/>
+      <stop offset="1" stop-color="#a9772f"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)" rx="112"/>
+  <!-- arco da janela -->
+  <path d="M136 398 V232 A120 120 0 0 1 376 232 V398 Z" fill="#122219" stroke="url(#gold)" stroke-width="14"/>
+  <path d="M158 398 V236 A98 98 0 0 1 354 236 V398" fill="none" stroke="#c9a15a" stroke-opacity=".35" stroke-width="3"/>
+  <!-- livros -->
+  <g stroke="#0e1a14" stroke-width="2">
+    <rect x="166" y="250" width="40" height="142" rx="4" fill="#7a2530"/>
+    <rect x="210" y="216" width="34" height="176" rx="4" fill="#efe3c8"/>
+    <rect x="248" y="232" width="46" height="160" rx="4" fill="#c09445"/>
+    <rect x="300" y="246" width="34" height="146" rx="4" fill="#4a7a62" transform="rotate(10 300 392)"/>
+  </g>
+  <g stroke="#c9a15a" stroke-width="4" stroke-linecap="round">
+    <line x1="172" y1="272" x2="200" y2="272"/><line x1="172" y1="370" x2="200" y2="370"/>
+    <line x1="254" y1="256" x2="288" y2="256"/><line x1="254" y1="368" x2="288" y2="368"/>
+  </g>
+  <g stroke="#7a2530" stroke-width="4" stroke-linecap="round">
+    <line x1="216" y1="240" x2="238" y2="240"/><line x1="216" y1="368" x2="238" y2="368"/>
+  </g>
+  <!-- prateleira -->
+  <rect x="120" y="392" width="272" height="16" rx="3" fill="url(#gold)"/>
+</svg>
