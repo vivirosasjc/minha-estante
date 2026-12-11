@@ -1177,6 +1177,11 @@ function telaTrocaForm(app) {
   const t = ed ? JSON.parse(JSON.stringify(ed)) : {amiga: ultima ? ultima.amiga : '', data: hoje()};
   if (!ed) t.numero = proximoNumero(t.amiga);
   const rec = ed && ed.recebiId ? Store.get(ed.recebiId) : null;
+  // livros já cadastrados que podem ter vindo desta troca (sem duplicar)
+  const jaLigados = new Set(Store.trocas.filter(x => x.id !== t.id && x.recebiId).map(x => x.recebiId));
+  const candidatos = Store.livros.filter(l => !jaLigados.has(l.id) && !l.saiuNaTroca)
+    .sort((a, b) => (b.origem === 'troca') - (a.origem === 'troca') || (b.criado || b.atualizado || 0) - (a.criado || a.atualizado || 0));
+  const normal = x => (x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
   const minhaEstante = Store.livros.filter(l => l.status !== 'desejo' && l.id !== t.recebiId && (!l.saiuNaTroca || l.id === t.deiLivroId))
     .sort((a, b) => (a.titulo || '').localeCompare(b.titulo || '', 'pt-BR'));
   const amigas = [...new Set(Store.trocas.map(x => x.amiga).filter(Boolean))];
@@ -1191,13 +1196,20 @@ function telaTrocaForm(app) {
     <p class="sub" id="dicaNum" style="margin:6px 0 0">${ed ? '' : 'Já fez trocas antes de usar o app? É só ajustar o número.'}</p>
 
     <div class="sec-tit"><h2>Livro que recebi</h2></div>
-    ${rec ? `<div class="card troca-livro" style="margin-top:0" onclick="ir('livro',{id:'${rec.id}'})">${capaHTML(rec)}<div style="min-width:0"><b>${esc(rec.titulo)}</b><div class="det" style="margin:0">${esc(rec.autor)} · toque para abrir e editar o livro</div></div></div>`
-      : `<p class="sub" style="margin-top:-4px">Ele entra na sua estante como <b>Para ler</b>.</p>
+    <div class="campo" style="margin-top:0"><label>Qual livro</label><select id="recebi">
+      <option value="">Cadastrar um livro novo</option>
+      ${candidatos.map(l => `<option value="${l.id}" ${rec && rec.id === l.id ? 'selected' : ''}>Já cadastrado: ${esc(l.titulo)}${l.autor ? ' — ' + esc(l.autor) : ''}</option>`).join('')}
+    </select></div>
+    <div id="recEscolhido"></div>
+    <div id="recNovo">
+      <p class="sub" style="margin:8px 0 0">Ele entra na sua estante como <b>Para ler</b>.</p>
       <div class="campo" style="margin-top:6px"><label>Capa</label><div class="capa-form"><div id="capaPrev"></div>
         <label class="btn btn-linha btn-sm" style="cursor:pointer">${svgCamera} Foto da capa<input type="file" accept="image/*" id="fCapa" hidden></label></div></div>
       <div class="campo"><label>Título *</label><input id="rTitulo" autocomplete="off" value="${esc(t.recebiTitulo || '')}"></div>
       <div class="duas"><div class="campo"><label>Autor(a)</label><input id="rAutor" autocomplete="off"></div>
-        <div class="campo"><label>Nº de páginas</label><input id="rPaginas" type="number" inputmode="numeric"></div></div>`}
+        <div class="campo"><label>Nº de páginas</label><input id="rPaginas" type="number" inputmode="numeric"></div></div>
+      <div id="avisoDup"></div>
+    </div>
 
     <div class="sec-tit"><h2>Livro que eu dei</h2></div>
     <div class="campo" style="margin-top:0"><label>Qual livro</label><select id="dei">
@@ -1217,11 +1229,24 @@ function telaTrocaForm(app) {
   ajustaDei(); v('dei').onchange = ajustaDei;
   v('numero').oninput = () => numeroMexido = true;
   v('amiga').oninput = () => { if (!numeroMexido) v('numero').value = proximoNumero(v('amiga').value); };
-  if (!rec) {
-    const pinta = () => v('capaPrev').innerHTML = capaHTML({capa, titulo: v('rTitulo').value || 'Título', autor: v('rAutor').value});
-    pinta(); v('rTitulo').oninput = () => { if (!capa) pinta(); };
-    v('fCapa').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { capa = await comprimirImagem(f); pinta(); } catch (err) { toast('Não consegui abrir a foto'); } };
-  }
+  const ajustaRec = () => {
+    const id = v('recebi').value, l = id ? Store.get(id) : null;
+    v('recNovo').classList.toggle('hidden', !!l);
+    v('recEscolhido').innerHTML = l ? `<div class="card troca-livro" style="margin-top:10px">${capaHTML(l)}<div style="min-width:0"><b>${esc(l.titulo)}</b>
+      <div class="det" style="margin:0">${esc(l.autor)}${l.status === 'desejo' ? ' · sai da lista de desejos e vai para a estante' : ' · não será duplicado ✓'}</div></div></div>` : '';
+  };
+  ajustaRec(); v('recebi').onchange = ajustaRec;
+  const pinta = () => v('capaPrev').innerHTML = capaHTML({capa, titulo: v('rTitulo').value || 'Título', autor: v('rAutor').value});
+  const confereDup = () => {
+    const q = normal(v('rTitulo').value);
+    const achado = q.length >= 3 ? candidatos.find(l => normal(l.titulo) === q || (q.length >= 6 && normal(l.titulo).includes(q))) : null;
+    v('avisoDup').innerHTML = achado ? `<div class="card" style="margin-top:12px;background:#fbf0dc;border-color:var(--ouro)">
+      <b style="color:var(--vinho)">Esse livro já está cadastrado</b><div class="det" style="margin:2px 0 8px">${esc(achado.titulo)}${achado.autor ? ' — ' + esc(achado.autor) : ''}</div>
+      <button class="btn btn-sm" id="usarExistente">Usar o livro cadastrado</button></div>` : '';
+    if (achado) v('usarExistente').onclick = () => { v('recebi').value = achado.id; ajustaRec(); };
+  };
+  pinta(); v('rTitulo').oninput = () => { if (!capa) pinta(); confereDup(); };
+  v('fCapa').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { capa = await comprimirImagem(f); pinta(); } catch (err) { toast('Não consegui abrir a foto'); } };
 
   v('bSalvar').onclick = async () => {
     const amiga = v('amiga').value.trim();
@@ -1234,10 +1259,16 @@ function telaTrocaForm(app) {
     t.id = t.id || 'troca-' + novoId(); t.tipo = 'troca';
     Object.assign(t, {amiga, numero, data, obs: v('obs').value.trim()});
 
-    // livro recebido -> estante
-    if (rec) {
-      Object.assign(rec, {origem: 'troca', deQuem: amiga, dataAquisicao: data, trocaNumero: numero});
-      await Store.salvar(rec);
+    // livro recebido -> estante (usa o cadastrado, sem duplicar)
+    const recId = v('recebi').value;
+    if (recId && recId === v('dei').value) { toast('O livro recebido e o livro dado não podem ser o mesmo'); return; }
+    if (t.recebiId && t.recebiId !== recId) { const antigo = Store.get(t.recebiId); if (antigo) { delete antigo.trocaNumero; await Store.salvar(antigo); } }
+    if (recId) {
+      const r = Store.get(recId);
+      Object.assign(r, {origem: 'troca', deQuem: amiga, dataAquisicao: data, trocaNumero: numero});
+      if (r.status === 'desejo') r.status = 'estante';
+      await Store.salvar(r);
+      t.recebiId = r.id; delete t.recebiTitulo;
     } else {
       const titulo = v('rTitulo').value.trim();
       if (!titulo) { toast('Qual livro você recebeu?'); v('rTitulo').focus(); return; }
@@ -1289,7 +1320,7 @@ function telaConfig(app) {
       <p class="sub" style="margin-top:0">${L.length} ${L.length === 1 ? 'livro cadastrado' : 'livros cadastrados'}. Salve uma cópia de vez em quando.</p>
       <div class="acoes"><button class="btn btn-sm" id="bExp">Baixar cópia</button>
       <label class="btn btn-sm btn-linha" style="cursor:pointer">Restaurar cópia<input type="file" accept=".json,application/json" id="fImp" hidden></label></div></div>
-    <div class="ornamento">✦ ✦ ✦</div><p class="sub" style="text-align:center">Minha Estante · v3<br><i style="font-family:var(--serif)">Cada livro, uma nova história.</i></p>`;
+    <div class="ornamento">✦ ✦ ✦</div><p class="sub" style="text-align:center">Minha Estante · v4<br><i style="font-family:var(--serif)">Cada livro, uma nova história.</i></p>`;
   app.innerHTML = h;
   $('#nome').onchange = e => { Store.config.nome = e.target.value.trim(); Store.salvarConfig(); };
   $('#bExp').onclick = () => {
