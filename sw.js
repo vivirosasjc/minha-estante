@@ -1,6 +1,6 @@
 // Service worker da Minha Estante — guarda o app para funcionar sem internet.
 // Ao publicar uma versão nova, troque o número abaixo.
-const CACHE = 'minha-estante-v2';
+const CACHE = 'minha-estante-v3';
 const ARQUIVOS = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

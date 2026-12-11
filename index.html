@@ -185,6 +185,15 @@ nav.abas{
 .etq.verde{background:var(--verde);color:var(--ouro-claro);border-color:var(--verde)}
 .etq.vinho{background:var(--vinho);color:#fff;border-color:var(--vinho)}
 .etq.ouro{background:var(--ouro-claro);color:var(--tinta);border-color:var(--ouro)}
+.atalho{display:flex;align-items:center;gap:12px;margin-top:16px;cursor:pointer;background:linear-gradient(135deg,#fbf3e6,#f3e3cc)}
+.atalho > svg:first-child{width:38px;height:38px;color:var(--vinho);flex:none}.atalho > svg:last-child{width:20px;height:20px;color:var(--tinta-2);flex:none}
+.atalho b{font-family:var(--serif);color:var(--vinho);font-size:17px}
+.troca{display:flex;gap:14px}
+.selo-troca{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 35% 30%,#7a2b33,var(--vinho));color:var(--ouro-claro);font-family:var(--serif);font-weight:700;line-height:1;box-shadow:0 0 0 3px var(--papel-3),0 0 0 4px var(--ouro)}
+.selo-troca b{font-size:22px;display:block}.selo-troca small{font-size:10px;font-family:var(--sans);letter-spacing:.5px;opacity:.9}
+.troca-livro{display:flex;gap:10px;align-items:center;margin-top:10px;cursor:pointer}
+.troca-livro .capa{width:42px;flex:none}
+.troca-livro span{display:block;font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--tinta-2)}
 .saud{font-family:var(--serif);font-style:italic;color:var(--cafe);margin:18px 0 -8px;font-size:16px}
 .ficha{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14.5px}
 .ficha dt{color:var(--tinta-2)}
@@ -331,7 +340,8 @@ const STATUS = {
   lido:       {nome:'Lido',          cor:'verde'},
   abandonado: {nome:'Abandonei',     cor:'vinho'}
 };
-const ORIGEM = {comprei:'Comprei', ganhei:'Ganhei', emprestado:'Emprestado de alguém'};
+const ORIGEM = {comprei:'Comprei', ganhei:'Ganhei', troca:'Troca de livros', emprestado:'Emprestado de alguém'};
+const ord = n => n + 'ª';
 const GENEROS = ['Romance','Ficção','Fantasia','Suspense','Policial','Terror','Ficção científica','Biografia','Autoajuda','Desenvolvimento pessoal','Religião','Espiritualidade','Clássico','Poesia','Crônicas','Contos','História','Infantojuvenil','Negócios','Finanças','Artesanato','Culinária','Romance de época','Não ficção'];
 
 function toast(msg) {
@@ -382,7 +392,8 @@ const Store = {
     if (FIREBASE_CONFIG) this.initFirebase().catch(e => { console.error(e); toast('Sem conexão com a nuvem — usando dados do aparelho'); });
   },
   aplicar(lista) {
-    this.livros = lista.filter(x => x.id !== '_config');
+    this.livros = lista.filter(x => x.id !== '_config' && x.tipo !== 'troca');
+    this.trocas = lista.filter(x => x.tipo === 'troca');
     const c = lista.find(x => x.id === '_config');
     this.config = Object.assign({nome: 'Viviane', metas: {}}, c || {});
   },
@@ -409,6 +420,19 @@ const Store = {
     if (this.modo === 'nuvem') await this.col().doc(id).delete(); else await IDB.del(id);
   },
   get(id) { return this.livros.find(x => x.id === id); },
+  trocas: [],
+  async salvarTroca(t) {
+    t.atualizado = Date.now();
+    const i = this.trocas.findIndex(x => x.id === t.id);
+    if (i >= 0) this.trocas[i] = t; else this.trocas.push(t);
+    render();
+    try { await this.gravar(t); } catch (e) { toast('Não consegui salvar a troca: ' + (e.code || e.message)); }
+  },
+  async excluirTroca(id) {
+    this.trocas = this.trocas.filter(x => x.id !== id);
+    render();
+    if (this.modo === 'nuvem') await this.col().doc(id).delete(); else await IDB.del(id);
+  },
 
   async initFirebase() {
     const v = '10.12.2', base = `https://www.gstatic.com/firebasejs/${v}/`;
@@ -477,9 +501,9 @@ function render() {
   const app = $('#app');
   const aba = ['inicio', 'estante', 'desejos', 'lidos'].includes(estado.v) ? estado.v : (estado.de || '');
   document.querySelectorAll('.aba').forEach(b => b.classList.toggle('ativa', b.dataset.v === aba));
-  const telas = {inicio: telaInicio, estante: telaEstante, desejos: telaDesejos, lidos: telaLidos, livro: telaLivro, form: telaForm, config: telaConfig};
+  const telas = {inicio: telaInicio, estante: telaEstante, desejos: telaDesejos, lidos: telaLidos, livro: telaLivro, form: telaForm, config: telaConfig, trocas: telaTrocas, trocaForm: telaTrocaForm};
   // não redesenha o formulário enquanto a pessoa digita (ex.: dado chegou da nuvem)
-  if (estado.v === 'form' && app.dataset.tela === 'form' && app.dataset.formId === String(estado.id)) return;
+  if ((estado.v === 'form' || estado.v === 'trocaForm') && app.dataset.tela === estado.v && app.dataset.formId === String(estado.id)) return;
   app.dataset.tela = estado.v; app.dataset.formId = String(estado.id);
   (telas[estado.v] || telaInicio)(app);
 }
@@ -568,7 +592,8 @@ function itemGrade(l) {
     <div class="t">${esc(l.titulo)}</div><div class="a">${esc(l.autor)}</div></div>`;
 }
 function telaEstante(app) {
-  const tenho = Store.livros.filter(l => l.status !== 'desejo');
+  const tenhoTodos = Store.livros.filter(l => l.status !== 'desejo');
+  const tenho = tenhoTodos.filter(l => !l.saiuNaTroca);
   const filtros = [
     ['todos', 'Todos', () => true],
     ['estante', 'Para ler', l => l.status === 'estante'],
@@ -576,17 +601,23 @@ function telaEstante(app) {
     ['lido', 'Lidos', l => l.status === 'lido'],
     ['comprei', 'Comprados', l => l.origem === 'comprei'],
     ['ganhei', 'Ganhei', l => l.origem === 'ganhei'],
+    ['troca', 'Recebi na troca', l => l.origem === 'troca'],
     ['emprestados', 'Emprestei', l => !!l.emprestadoPara],
-    ['abandonado', 'Abandonados', l => l.status === 'abandonado']
+    ['abandonado', 'Abandonados', l => l.status === 'abandonado'],
+    ['saiu', 'Dei na troca', l => !!l.saiuNaTroca]
   ];
+  const base = id => id === 'saiu' ? tenhoTodos : tenho;
   const f = filtros.find(x => x[0] === filtroEstante) || filtros[0];
   const q = buscaEstante.trim().toLowerCase();
-  const lista = tenho.filter(f[2]).filter(l => !q || (l.titulo + ' ' + (l.autor || '') + ' ' + (l.genero || '')).toLowerCase().includes(q))
+  const lista = base(f[0]).filter(f[2]).filter(l => !q || (l.titulo + ' ' + (l.autor || '') + ' ' + (l.genero || '')).toLowerCase().includes(q))
     .sort((a, b) => (a.titulo || '').localeCompare(b.titulo || '', 'pt-BR'));
 
-  let h = `<div class="busca">${svgLupa}<input id="qEst" placeholder="Buscar título, autor ou gênero" value="${esc(buscaEstante)}"></div>
+  const ultT = [...Store.trocas].sort((a, b) => (b.data || '').localeCompare(a.data || ''))[0];
+  let h = `<div class="card atalho" onclick="ir('trocas',{de:'estante'})">${svgTroca}<div style="flex:1;min-width:0"><b>Trocas de livros</b>
+      <div class="det" style="margin:0">${ultT ? `Última: ${ord(ultT.numero)} troca com ${esc(ultT.amiga)} em ${fmtData(ultT.data)}` : 'Registre as trocas de livros com suas amigas'}</div></div>${svgSeta}</div>
+    <div class="busca">${svgLupa}<input id="qEst" placeholder="Buscar título, autor ou gênero" value="${esc(buscaEstante)}"></div>
     <div class="chips">${filtros.map(x => {
-      const n = tenho.filter(x[2]).length;
+      const n = base(x[0]).filter(x[2]).length;
       return (n || x[0] === 'todos' || x[0] === filtroEstante) ? `<button class="chip ${x[0] === f[0] ? 'ativo' : ''}" data-f="${x[0]}">${x[1]}<em>${n}</em></button>` : '';
     }).join('')}</div>`;
   if (!lista.length) {
@@ -679,6 +710,8 @@ function telaLivro(app) {
         ${l.origem ? `<span class="etq">${ORIGEM[l.origem]}</span>` : ''}
         ${l.genero ? `<span class="etq">${esc(l.genero)}</span>` : ''}
         ${l.emprestadoPara ? `<span class="etq vinho">Com ${esc(l.emprestadoPara)}</span>` : ''}
+        ${l.origem === 'troca' && l.trocaNumero ? `<span class="etq ouro">${ord(l.trocaNumero)} troca</span>` : ''}
+        ${l.saiuNaTroca ? `<span class="etq vinho">Dei na ${ord(l.saiuNaTroca.numero)} troca</span>` : ''}
         ${l.releituras ? `<span class="etq">Relido ${l.releituras}×</span>` : ''}</div>
     </div></div>`;
 
@@ -729,6 +762,8 @@ function telaLivro(app) {
   }
   if (l.origem === 'comprei') { ficha.push(['Comprei em', fmtData(l.dataAquisicao) || '—']); if (l.ondeComprei) ficha.push(['Onde', esc(l.ondeComprei)]); if (l.preco) ficha.push(['Paguei', dinheiro(l.preco)]); }
   if (l.origem === 'ganhei') { ficha.push(['Ganhei em', fmtData(l.dataAquisicao) || '—']); if (l.deQuem) ficha.push(['De', esc(l.deQuem)]); if (l.ocasiao) ficha.push(['Ocasião', esc(l.ocasiao)]); }
+  if (l.origem === 'troca') { ficha.push(['Recebi na', `${l.trocaNumero ? ord(l.trocaNumero) + ' ' : ''}troca${l.deQuem ? ' com ' + esc(l.deQuem) : ''}`]); ficha.push(['Data da troca', fmtData(l.dataAquisicao) || '—']); }
+  if (l.saiuNaTroca) ficha.push(['Saiu da estante', `Dei na ${ord(l.saiuNaTroca.numero)} troca${l.saiuNaTroca.amiga ? ' para ' + esc(l.saiuNaTroca.amiga) : ''} em ${fmtData(l.saiuNaTroca.data)}`]);
   if (l.origem === 'emprestado') { ficha.push(['Peguei emprestado', fmtData(l.dataAquisicao) || '—']); if (l.deQuem) ficha.push(['De', esc(l.deQuem)]); }
   if (l.emprestadoPara) ficha.push(['Emprestei para', `${esc(l.emprestadoPara)} em ${fmtData(l.dataEmprestimo)}`]);
   if (l.inicioLeitura && l.status === 'lido') ficha.push(['Li entre', `${fmtData(l.inicioLeitura)} e ${fmtData(l.fimLeitura)}`]);
@@ -967,7 +1002,7 @@ function telaForm(app) {
     v('blocoTenho').classList.toggle('hidden', s === 'desejo');
     v('oComprei').classList.toggle('hidden', o !== 'comprei');
     v('oQuem').classList.toggle('hidden', o === 'comprei');
-    v('lblQuem').textContent = o === 'ganhei' ? 'Quem me deu' : 'De quem peguei emprestado';
+    v('lblQuem').textContent = o === 'ganhei' ? 'Quem me deu' : o === 'troca' ? 'Com quem troquei' : 'De quem peguei emprestado';
     v('cOcasiao').classList.toggle('hidden', o !== 'ganhei');
     v('blocoLendo').classList.toggle('hidden', s !== 'lendo');
     v('blocoLido').classList.toggle('hidden', s !== 'lido');
@@ -1092,6 +1127,150 @@ async function lerCodigo(aoLer) {
   } catch (e) { fecharFolha(); toast('Não consegui abrir a câmera'); }
 }
 
+/* ---------------- tela: trocas de livros ---------------- */
+function proximoNumero(amiga) {
+  const a = (amiga || '').trim().toLowerCase();
+  const nums = Store.trocas.filter(t => (t.amiga || '').trim().toLowerCase() === a).map(t => num(t.numero));
+  return nums.length ? Math.max(...nums) + 1 : 1;
+}
+function telaTrocas(app) {
+  const T = [...Store.trocas].sort((a, b) => (b.data || '').localeCompare(a.data || '') || num(b.numero) - num(a.numero));
+  let h = `<button class="voltar" onclick="history.back()">${svgVoltar} Estante</button>
+    <h2 style="font-size:24px;margin-top:6px">Trocas de livros</h2>
+    <p class="sub" style="margin:4px 0 0">Cada troca guarda a data, o livro que você recebeu (que vai para a estante) e o que você deu.</p>`;
+  const ult = T[0];
+  if (ult) {
+    const prox = proximoNumero(ult.amiga);
+    const anoUlt = num((ult.data || '').slice(0, 4));
+    h += `<div class="card meta" style="margin-top:16px">${svgTroca.replace('<svg', '<svg style="width:46px;height:46px;flex:none;color:#D9A441"')}
+      <div><h3>Próxima: ${ord(prox)} troca</h3><div class="sub">com ${esc(ult.amiga)}${anoUlt ? ` · em ${anoUlt + 1}` : ''}</div></div></div>`;
+  }
+  h += `<button class="btn btn-ouro btn-bloco" style="margin-top:14px" onclick="ir('trocaForm',{id:null,de:'estante'})">+ Registrar troca</button>`;
+  if (!T.length) {
+    h += `<div class="card vazio" style="margin-top:14px">${svgTroca.replace('<svg', '<svg style="width:64px;height:64px"')}<h3>Nenhuma troca registrada</h3>
+      <p class="sub">Já fez trocas antes? Pode registrar as antigas também, com a data e o número certinho de cada uma.</p></div>`;
+  }
+  let anoGrupo = null;
+  T.forEach(t => {
+    const a = (t.data || '').slice(0, 4) || 'Sem data';
+    if (a !== anoGrupo) { h += `<div class="ano-tit">— ${a} —</div>`; anoGrupo = a; }
+    const rec = t.recebiId ? Store.get(t.recebiId) : null;
+    const dei = t.deiLivroId ? Store.get(t.deiLivroId) : null;
+    h += `<div class="card troca" style="margin-top:10px">
+      <div class="selo-troca"><div><b>${ord(t.numero)}</b><small>TROCA</small></div></div>
+      <div style="flex:1;min-width:0">
+        <h3 style="font-size:17px">${ord(t.numero)} troca com ${esc(t.amiga)}</h3>
+        <div class="det" style="margin:2px 0 0">${fmtData(t.data)}</div>
+        ${rec ? `<div class="troca-livro" onclick="ir('livro',{id:'${rec.id}',de:'estante'})">${capaHTML(rec)}<div style="min-width:0"><span>Recebi</span><b>${esc(rec.titulo)}</b><div class="det" style="margin:0">${esc(rec.autor)}</div></div></div>`
+          : t.recebiTitulo ? `<div class="troca-livro"><div style="min-width:0"><span>Recebi</span><b>${esc(t.recebiTitulo)}</b></div></div>` : ''}
+        ${dei || t.deiTitulo ? `<div class="troca-livro" ${dei ? `onclick="ir('livro',{id:'${dei.id}',de:'estante'})"` : ''}>${capaHTML(dei || {titulo: t.deiTitulo, autor: t.deiAutor})}<div style="min-width:0"><span>Dei</span><b>${esc(dei ? dei.titulo : t.deiTitulo)}</b><div class="det" style="margin:0">${esc(dei ? dei.autor : t.deiAutor)}</div></div></div>` : ''}
+        ${t.obs ? `<p class="resenha" style="font-size:14.5px;margin:10px 0 0">${esc(t.obs)}</p>` : ''}
+        <div class="acoes"><button class="btn btn-sm btn-linha" onclick="ir('trocaForm',{id:'${t.id}',de:'estante'})">Editar</button></div>
+      </div></div>`;
+  });
+  app.innerHTML = h;
+}
+
+function telaTrocaForm(app) {
+  const ed = estado.id ? Store.trocas.find(t => t.id === estado.id) : null;
+  const ultima = [...Store.trocas].sort((a, b) => (b.data || '').localeCompare(a.data || ''))[0];
+  const t = ed ? JSON.parse(JSON.stringify(ed)) : {amiga: ultima ? ultima.amiga : '', data: hoje()};
+  if (!ed) t.numero = proximoNumero(t.amiga);
+  const rec = ed && ed.recebiId ? Store.get(ed.recebiId) : null;
+  const minhaEstante = Store.livros.filter(l => l.status !== 'desejo' && l.id !== t.recebiId && (!l.saiuNaTroca || l.id === t.deiLivroId))
+    .sort((a, b) => (a.titulo || '').localeCompare(b.titulo || '', 'pt-BR'));
+  const amigas = [...new Set(Store.trocas.map(x => x.amiga).filter(Boolean))];
+  let capa = '', numeroMexido = !!ed;
+
+  app.innerHTML = `<button class="voltar" onclick="history.back()">${svgVoltar} ${ed ? 'Voltar' : 'Cancelar'}</button>
+    <h2 style="font-size:24px;margin-top:6px">${ed ? 'Editar troca' : 'Registrar troca'}</h2>
+    <div class="campo"><label>Troquei com</label><input id="amiga" list="amigas" value="${esc(t.amiga || '')}" placeholder="Nome da amiga" autocomplete="off"></div>
+    <datalist id="amigas">${amigas.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
+    <div class="duas"><div class="campo"><label>Nº da troca</label><input id="numero" type="number" inputmode="numeric" min="1" value="${t.numero || 1}"></div>
+      <div class="campo"><label>Data da troca</label><input id="data" type="date" value="${t.data || hoje()}"></div></div>
+    <p class="sub" id="dicaNum" style="margin:6px 0 0">${ed ? '' : 'Já fez trocas antes de usar o app? É só ajustar o número.'}</p>
+
+    <div class="sec-tit"><h2>Livro que recebi</h2></div>
+    ${rec ? `<div class="card troca-livro" style="margin-top:0" onclick="ir('livro',{id:'${rec.id}'})">${capaHTML(rec)}<div style="min-width:0"><b>${esc(rec.titulo)}</b><div class="det" style="margin:0">${esc(rec.autor)} · toque para abrir e editar o livro</div></div></div>`
+      : `<p class="sub" style="margin-top:-4px">Ele entra na sua estante como <b>Para ler</b>.</p>
+      <div class="campo" style="margin-top:6px"><label>Capa</label><div class="capa-form"><div id="capaPrev"></div>
+        <label class="btn btn-linha btn-sm" style="cursor:pointer">${svgCamera} Foto da capa<input type="file" accept="image/*" id="fCapa" hidden></label></div></div>
+      <div class="campo"><label>Título *</label><input id="rTitulo" autocomplete="off" value="${esc(t.recebiTitulo || '')}"></div>
+      <div class="duas"><div class="campo"><label>Autor(a)</label><input id="rAutor" autocomplete="off"></div>
+        <div class="campo"><label>Nº de páginas</label><input id="rPaginas" type="number" inputmode="numeric"></div></div>`}
+
+    <div class="sec-tit"><h2>Livro que eu dei</h2></div>
+    <div class="campo" style="margin-top:0"><label>Qual livro</label><select id="dei">
+      <option value="">Um livro que não está no app (digitar)</option>
+      ${minhaEstante.map(l => `<option value="${l.id}" ${t.deiLivroId === l.id ? 'selected' : ''}>Da minha estante: ${esc(l.titulo)}</option>`).join('')}
+    </select></div>
+    <div id="deiManual"><div class="duas"><div class="campo"><label>Título</label><input id="dTitulo" value="${esc(t.deiLivroId ? '' : t.deiTitulo || '')}"></div>
+      <div class="campo"><label>Autor(a)</label><input id="dAutor" value="${esc(t.deiLivroId ? '' : t.deiAutor || '')}"></div></div></div>
+    <p class="sub" id="dicaDei" style="margin:6px 0 0">Se for da sua estante, ele sai da lista “Todos” e fica no filtro “Dei na troca”.</p>
+
+    <div class="campo"><label>Lembranças da troca (opcional)</label><textarea id="obs" placeholder="Onde foi, como foi, o que conversaram...">${esc(t.obs || '')}</textarea></div>
+    <button class="btn btn-ouro btn-bloco" id="bSalvar" style="margin-top:20px">${ed ? 'Salvar troca' : 'Registrar troca'}</button>
+    ${ed ? `<button class="btn btn-texto btn-bloco" style="color:var(--vinho);margin-top:8px" id="bExcluir">Excluir esta troca</button>` : ''}`;
+
+  const v = id => app.querySelector('#' + id);
+  const ajustaDei = () => { const manual = !v('dei').value; v('deiManual').classList.toggle('hidden', !manual); };
+  ajustaDei(); v('dei').onchange = ajustaDei;
+  v('numero').oninput = () => numeroMexido = true;
+  v('amiga').oninput = () => { if (!numeroMexido) v('numero').value = proximoNumero(v('amiga').value); };
+  if (!rec) {
+    const pinta = () => v('capaPrev').innerHTML = capaHTML({capa, titulo: v('rTitulo').value || 'Título', autor: v('rAutor').value});
+    pinta(); v('rTitulo').oninput = () => { if (!capa) pinta(); };
+    v('fCapa').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { capa = await comprimirImagem(f); pinta(); } catch (err) { toast('Não consegui abrir a foto'); } };
+  }
+
+  v('bSalvar').onclick = async () => {
+    const amiga = v('amiga').value.trim();
+    if (!amiga) { toast('Com quem foi a troca?'); v('amiga').focus(); return; }
+    const numero = Math.max(1, num(v('numero').value));
+    const data = v('data').value || hoje();
+    const repetida = Store.trocas.find(x => x.id !== t.id && num(x.numero) === numero && (x.amiga || '').trim().toLowerCase() === amiga.toLowerCase());
+    if (repetida && !await confirmar('Número repetido', `Já existe a ${ord(numero)} troca com ${amiga} (${fmtData(repetida.data)}). Salvar mesmo assim?`, 'Salvar')) return;
+
+    t.id = t.id || 'troca-' + novoId(); t.tipo = 'troca';
+    Object.assign(t, {amiga, numero, data, obs: v('obs').value.trim()});
+
+    // livro recebido -> estante
+    if (rec) {
+      Object.assign(rec, {origem: 'troca', deQuem: amiga, dataAquisicao: data, trocaNumero: numero});
+      await Store.salvar(rec);
+    } else {
+      const titulo = v('rTitulo').value.trim();
+      if (!titulo) { toast('Qual livro você recebeu?'); v('rTitulo').focus(); return; }
+      const novo = {id: novoId(), titulo, autor: v('rAutor').value.trim(), paginas: num(v('rPaginas').value) || null, capa: capa || null,
+        status: 'estante', origem: 'troca', deQuem: amiga, dataAquisicao: data, trocaNumero: numero, criado: Date.now()};
+      await Store.salvar(novo);
+      t.recebiId = novo.id; delete t.recebiTitulo;
+    }
+
+    // livro dado
+    const deiId = v('dei').value;
+    if (t.deiLivroId && t.deiLivroId !== deiId) { const antigo = Store.get(t.deiLivroId); if (antigo) { delete antigo.saiuNaTroca; await Store.salvar(antigo); } }
+    if (deiId) {
+      const d = Store.get(deiId);
+      d.saiuNaTroca = {numero, data, amiga}; await Store.salvar(d);
+      Object.assign(t, {deiLivroId: deiId, deiTitulo: d.titulo, deiAutor: d.autor || ''});
+    } else {
+      Object.assign(t, {deiLivroId: null, deiTitulo: v('dTitulo').value.trim(), deiAutor: v('dAutor').value.trim()});
+    }
+
+    await Store.salvarTroca(t);
+    toast(ed ? 'Troca atualizada ✓' : `${ord(numero)} troca registrada! 📚`);
+    estado = {v: 'trocas', de: 'estante'}; history.replaceState(estado, ''); render(); window.scrollTo(0, 0);
+  };
+
+  if (ed) v('bExcluir').onclick = async () => {
+    if (!await confirmar('Excluir troca?', 'O registro da troca é apagado. O livro que você recebeu continua na sua estante.', 'Excluir')) return;
+    if (t.deiLivroId) { const d = Store.get(t.deiLivroId); if (d) { delete d.saiuNaTroca; await Store.salvar(d); } }
+    await Store.excluirTroca(t.id);
+    estado = {v: 'trocas', de: 'estante'}; history.replaceState(estado, ''); render();
+  };
+}
+
 /* ---------------- tela: configurações ---------------- */
 function telaConfig(app) {
   const L = Store.livros;
@@ -1110,11 +1289,11 @@ function telaConfig(app) {
       <p class="sub" style="margin-top:0">${L.length} ${L.length === 1 ? 'livro cadastrado' : 'livros cadastrados'}. Salve uma cópia de vez em quando.</p>
       <div class="acoes"><button class="btn btn-sm" id="bExp">Baixar cópia</button>
       <label class="btn btn-sm btn-linha" style="cursor:pointer">Restaurar cópia<input type="file" accept=".json,application/json" id="fImp" hidden></label></div></div>
-    <div class="ornamento">✦ ✦ ✦</div><p class="sub" style="text-align:center">Minha Estante · v2<br><i style="font-family:var(--serif)">Cada livro, uma nova história.</i></p>`;
+    <div class="ornamento">✦ ✦ ✦</div><p class="sub" style="text-align:center">Minha Estante · v3<br><i style="font-family:var(--serif)">Cada livro, uma nova história.</i></p>`;
   app.innerHTML = h;
   $('#nome').onchange = e => { Store.config.nome = e.target.value.trim(); Store.salvarConfig(); };
   $('#bExp').onclick = () => {
-    const dados = JSON.stringify({app: 'minha-estante', versao: 1, data: hoje(), config: Store.config, livros: Store.livros}, null, 1);
+    const dados = JSON.stringify({app: 'minha-estante', versao: 1, data: hoje(), config: Store.config, livros: [...Store.livros, ...Store.trocas]}, null, 1);
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([dados], {type: 'application/json'}));
     a.download = `minha-estante-${hoje()}.json`; a.click();
   };
@@ -1123,7 +1302,7 @@ function telaConfig(app) {
     try {
       const j = JSON.parse(await file.text());
       if (!Array.isArray(j.livros)) throw 0;
-      if (!await confirmar('Restaurar cópia?', `${j.livros.length} livros desta cópia serão gravados. Livros com o mesmo cadastro serão substituídos.`, 'Restaurar')) return;
+      if (!await confirmar('Restaurar cópia?', `${j.livros.filter(x => x.tipo !== 'troca').length} livros desta cópia serão gravados. Livros com o mesmo cadastro serão substituídos.`, 'Restaurar')) return;
       for (const l of j.livros) await Store.gravar(l);
       if (j.config) { Store.config = Object.assign(Store.config, j.config); await Store.gravar(Object.assign({}, Store.config, {id: '_config'})); }
       if (Store.modo === 'local') Store.aplicar(await IDB.all());
@@ -1140,6 +1319,8 @@ const svgLivroP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const svgCamera = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>`;
 const svgBarras = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12"/></svg>`;
 const svgLivroAberto = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16c8-4 18-4 26 2 8-6 18-6 26-2v34c-8-4-18-4-26 2-8-6-18-6-26-2z"/><path d="M32 18v34"/><path d="M12 24c5-1.5 10-1 14 1M12 31c5-1.5 10-1 14 1M38 25c4-2 9-2.5 14-1M38 32c4-2 9-2.5 14-1" opacity=".6"/></svg>`;
+const svgTroca = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h13l-3-3M21 16H8l3 3"/><rect x="17" y="3" width="4" height="7" rx=".8"/><rect x="3" y="14" width="4" height="7" rx=".8"/></svg>`;
+const svgSeta = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>`;
 const svgEstante = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="10" y="14" width="9" height="38" rx="1"/><rect x="21" y="10" width="9" height="42" rx="1"/><path d="M34 16l8-2 8 36-8 2z"/><path d="M6 54h52"/></svg>`;
 const svgCoracao = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M54 14a13 13 0 0 0-19 0l-3 3-3-3a13 13 0 0 0-19 19l3 3 19 18 19-18 3-3a13 13 0 0 0 0-19z"/></svg>`;
 const svgEstrela = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M32 6l8 17 18 2-13.5 12.5L48 56 32 47 16 56l3.5-18.5L6 25l18-2z"/></svg>`;
